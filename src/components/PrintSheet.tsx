@@ -1,0 +1,269 @@
+import React from 'react';
+import { MarkCategory, Medium, PrintExamMeta, Question } from '../types/cs';
+import { DiagramRenderer } from './DiagramRenderer';
+
+interface PrintSheetProps {
+  title: string;
+  questions: Question[];
+  withAnswers: boolean;
+  examMeta?: PrintExamMeta;
+}
+
+const PART_PRINT_TITLES: Record<Medium, Record<MarkCategory, string>> = {
+  ta: {
+    1: 'பகுதி - அ : சரியான விடையைத் தேர்ந்தெடுத்து எழுதுக',
+    2: 'பகுதி - ஆ : குறு வினாக்கள்',
+    3: 'பகுதி - இ : சிறு வினாக்கள்',
+    5: 'பகுதி - ஈ : நெடு வினாக்கள்',
+  },
+  en: {
+    1: 'SECTION – A : Choose the correct answer',
+    2: 'SECTION – B : Very Short Answers',
+    3: 'SECTION – C : Short Answers',
+    5: 'SECTION – D : Explain in detail',
+  },
+};
+
+export const PrintSheetContent: React.FC<PrintSheetProps> = ({
+  title,
+  questions,
+  withAnswers,
+  examMeta,
+}) => {
+  if (questions.length === 0) return null;
+
+  const medium: Medium = examMeta?.medium ?? 'ta';
+  const isEn = medium === 'en';
+  const totalMarks = questions.reduce((sum, q) => sum + q.marks, 0);
+  const grouped = Boolean(examMeta?.groupedByPart);
+
+  const renderQuestionBlock = (q: Question, displayNum: number) => (
+    <div key={q.id} className="print-break-avoid border-b border-slate-200 pb-3">
+      <div className="font-bold text-sm text-slate-900 whitespace-pre-line">
+        {displayNum}.{' '}
+        {!grouped ? `[${q.marks} ${isEn ? (q.marks === 1 ? 'Mark' : 'Marks') : 'மதிப்பெண்'}] ` : ''}
+        {q.question}
+      </div>
+
+      {q.questionCode && (
+        <pre className="mt-1.5 bg-slate-100 p-2 rounded text-xs font-mono border border-slate-300 overflow-x-auto">
+          {q.questionCode}
+        </pre>
+      )}
+
+      {q.questionDiagram && (
+        <div data-diagram-id={q.questionDiagram}>
+          <DiagramRenderer diagramId={q.questionDiagram} medium={medium} />
+        </div>
+      )}
+
+      {q.questionAfter && (
+        <div className="mt-1 font-bold text-sm text-slate-900 whitespace-pre-line">
+          {q.questionAfter}
+        </div>
+      )}
+
+      {q.options && (
+        <div className="mt-1.5 grid grid-cols-1 sm:grid-cols-2 gap-1 text-xs pl-4">
+          {q.options.map((opt, oIdx) => (
+            <div key={oIdx}>
+              ({opt.label}) {opt.text}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {withAnswers && (
+        <div className="mt-2 pl-4 text-xs sm:text-sm text-slate-800 space-y-1.5">
+          {q.marks === 1 && q.options && q.correctIndex !== undefined && (
+            <div className="font-bold text-emerald-800">
+              {isEn ? 'Answer:' : 'விடை:'} ({q.options[q.correctIndex].label}) {q.options[q.correctIndex].text}
+              {q.explanation ? ` — ${q.explanation}` : ''}
+            </div>
+          )}
+          {q.answerText && <p className="whitespace-pre-line">{q.answerText}</p>}
+          {q.answerPoints && (
+            <ul className="list-disc pl-5 space-y-0.5">
+              {q.answerPoints.map((pt, pIdx) => (
+                <li key={pIdx}>{pt}</li>
+              ))}
+            </ul>
+          )}
+          {q.answerCode && (
+            <pre className="bg-slate-100 p-2 rounded text-xs font-mono border border-slate-300 whitespace-pre-wrap">
+              {q.answerCode}
+            </pre>
+          )}
+          {q.answerDiagram && (
+            <div data-diagram-id={q.answerDiagram}>
+              <DiagramRenderer diagramId={q.answerDiagram} medium={medium} />
+            </div>
+          )}
+          {q.answerTables?.map((tbl, tIdx) => (
+            <table key={tIdx} className="w-full border border-slate-400 text-xs mt-1">
+              <thead>
+                <tr className="bg-slate-100">
+                  {tbl.headers.map((h, hi) => (
+                    <th key={hi} className="border border-slate-400 px-2 py-1 text-left">
+                      {h}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {tbl.rows.map((row, ri) => (
+                  <tr key={ri}>
+                    {row.map((cell, ci) => (
+                      <td key={ci} className="border border-slate-400 px-2 py-1 whitespace-pre-line">
+                        {cell}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ))}
+          {q.answerSections?.map((sec, sIdx) => (
+            <div key={sIdx} className="pt-1 space-y-1">
+              {sec.heading && <div className="font-bold">{sec.heading}</div>}
+              {sec.text && <p>{sec.text}</p>}
+              {sec.points && (
+                <ul className="list-disc pl-5 space-y-0.5">
+                  {sec.points.map((p, pi) => (
+                    <li key={pi}>{p}</li>
+                  ))}
+                </ul>
+              )}
+              {sec.code && (
+                <pre className="bg-slate-100 p-2 rounded text-xs font-mono border border-slate-300 whitespace-pre-wrap">
+                  {sec.code}
+                </pre>
+              )}
+              {sec.diagram && (
+                <div data-diagram-id={sec.diagram}>
+                  <DiagramRenderer diagramId={sec.diagram} medium={medium} />
+                </div>
+              )}
+              {sec.table && (
+                <table className="w-full border border-slate-400 text-xs mt-1">
+                  <thead>
+                    <tr className="bg-slate-100">
+                      {sec.table.headers.map((h, hi) => (
+                        <th key={hi} className="border border-slate-400 px-2 py-1 text-left">
+                          {h}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {sec.table.rows.map((row, ri) => (
+                      <tr key={ri}>
+                        {row.map((cell, ci) => (
+                          <td key={ci} className="border border-slate-400 px-2 py-1 whitespace-pre-line">
+                            {cell}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+
+  let runningNum = 0;
+
+  return (
+    <div className="print-paper-surface bg-white text-slate-900 space-y-5">
+      <header className="border-b-2 border-slate-800 pb-3 mb-4">
+        {examMeta?.schoolName && (
+          <div className="text-center text-sm font-extrabold text-slate-900 mb-0.5">
+            {examMeta.schoolName}
+          </div>
+        )}
+        <div className={`${grouped ? 'text-center' : ''} text-xs font-bold text-slate-600`}>
+          {isEn
+            ? '11th Standard · Computer Science · English Medium (Samacheer Kalvi 2026–2027)'
+            : '11ஆம் வகுப்பு · கணினி அறிவியல் · தமிழ் வழி (சமச்சீர் கல்வி 2026–2027)'}
+        </div>
+        <h1 className={`${grouped ? 'text-center' : ''} text-xl font-extrabold text-slate-900 mt-1`}>
+          {examMeta?.examTitle || title}
+        </h1>
+        {grouped ? (
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-700 mt-2 pt-2 border-t border-slate-300">
+            <span>
+              {isEn ? 'Time:' : 'நேரம்:'} {examMeta?.duration || '—'}
+            </span>
+            <span>
+              {isEn
+                ? `Total Questions: ${questions.length} · ${withAnswers ? 'With Answer Key' : 'Question Paper'}`
+                : `மொத்த வினாக்கள்: ${questions.length} · ${
+                    withAnswers ? 'வினாக்கள் மற்றும் விடைக்குறிப்பு' : 'வினாத்தாள் மட்டும்'
+                  }`}
+            </span>
+            <span>
+              {isEn ? `Total Marks: ${totalMarks}` : `மொத்த மதிப்பெண்கள்: ${totalMarks}`}
+            </span>
+          </div>
+        ) : (
+          <div className="text-xs text-slate-500 mt-1">
+            {isEn
+              ? `Total Questions: ${questions.length} · ${
+                  withAnswers ? 'Questions & Answers' : 'Questions Only'
+                }`
+              : `மொத்த வினாக்கள்: ${questions.length} · ${
+                  withAnswers ? 'வினாக்கள் மற்றும் விடைகள்' : 'வினாக்கள் மட்டும்'
+                }`}
+          </div>
+        )}
+      </header>
+
+      {grouped ? (
+        <div className="space-y-6">
+          {([1, 2, 3, 5] as MarkCategory[]).map((mark) => {
+            const partQs = questions.filter((q) => q.marks === mark);
+            if (partQs.length === 0) return null;
+            const partTotal = partQs.length * mark;
+
+            return (
+              <section key={mark} className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700 pb-1">
+                  <h2 className="text-sm font-extrabold text-slate-900">
+                    {PART_PRINT_TITLES[medium][mark]}
+                  </h2>
+                  <span className="text-xs font-bold text-slate-800">
+                    ({partQs.length} × {mark} = {partTotal} {isEn ? 'Marks' : 'மதிப்பெண்கள்'})
+                  </span>
+                </div>
+                <div className="space-y-3">
+                  {partQs.map((q) => {
+                    runningNum += 1;
+                    return renderQuestionBlock(q, runningNum);
+                  })}
+                </div>
+              </section>
+            );
+          })}
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {questions.map((q, idx) => renderQuestionBlock(q, idx + 1))}
+        </div>
+      )}
+    </div>
+  );
+};
+
+export const PrintSheet: React.FC<PrintSheetProps> = (props) => {
+  if (props.questions.length === 0) return null;
+
+  return (
+    <div id="print-sheet-root" className="hidden print-only bg-white text-slate-900 p-4">
+      <PrintSheetContent {...props} />
+    </div>
+  );
+};
