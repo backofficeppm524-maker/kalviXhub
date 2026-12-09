@@ -121,7 +121,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       : 'text-white/90 hover:bg-white/10'
                   }`}
                 >
-                  தமிழ் வழி (Tamil Medium)
+                  தமிழ் வழி
                 </button>
                 <button
                   type="button"
