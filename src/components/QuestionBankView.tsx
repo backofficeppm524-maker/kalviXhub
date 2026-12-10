@@ -1,7 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Bookmark, Download, Printer, Search } from 'lucide-react';
-import { LESSONS_META } from '../data/lessons';
-import { MarkCategory, Medium, PrintExamMeta, Question } from '../types/cs';
+import { LessonMeta, MarkCategory, Medium, PrintExamMeta, Question, Subject } from '../types/cs';
 import { PrintModalAction } from './PrintPreviewModal';
 import { QuestionCard } from './QuestionCard';
 
@@ -11,10 +10,14 @@ interface QuestionBankViewProps {
   fixedMarks?: MarkCategory;
   onlyBookmarks?: boolean;
   allQuestions: Question[];
+  lessonsMeta: LessonMeta[];
   bookmarkedIds: Set<string>;
   completedIds: Set<string>;
   defaultShowAnswer: boolean;
   medium: Medium;
+  subject: Subject;
+  onChangeMedium: (medium: Medium) => void;
+  onChangeSubject: (subject: Subject) => void;
   onToggleBookmark: (id: string) => void;
   onToggleCompleted: (id: string) => void;
   onPrintRequest: (
@@ -32,15 +35,20 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
   fixedMarks,
   onlyBookmarks = false,
   allQuestions,
+  lessonsMeta,
   bookmarkedIds,
   completedIds,
   defaultShowAnswer,
   medium,
+  subject,
+  onChangeMedium,
+  onChangeSubject,
   onToggleBookmark,
   onToggleCompleted,
   onPrintRequest,
 }) => {
   const isEn = medium === 'en';
+  const isCa = subject === 'ca';
   const [lessonFilter, setLessonFilter] = useState<number | 'all'>('all');
   const [marksFilter, setMarksFilter] = useState<MarkCategory | 'all'>(fixedMarks ?? 'all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -66,20 +74,24 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
 
   const lessonTitleMap = useMemo(() => {
     const map = new Map<number, string>();
-    LESSONS_META.forEach((l) =>
+    lessonsMeta.forEach((l) =>
       map.set(l.id, isEn ? `Lesson ${l.id}: ${l.titleEn}` : `${l.numberLabel}: ${l.titleTa}`)
     );
     return map;
-  }, [isEn]);
+  }, [lessonsMeta, isEn]);
 
   return (
     <div className="space-y-6">
       {/* Header */}
       <section className="rounded-3xl bg-gradient-to-r from-[#1e1b4b] via-[#4338ca] to-[#7e22ce] text-white px-6 py-7 shadow-md">
         <div className="text-xs font-bold text-amber-300 mb-1">
-          {isEn
-            ? '11th Standard · Computer Science · English Medium'
-            : '11ஆம் வகுப்பு · கணினி அறிவியல் · தமிழ் வழி'}
+          {isCa
+            ? isEn
+              ? '11th Standard · Computer Applications · English Medium'
+              : '11ஆம் வகுப்பு · கணினி பயன்பாடுகள் · தமிழ் வழி'
+            : isEn
+              ? '11th Standard · Computer Science · English Medium'
+              : '11ஆம் வகுப்பு · கணினி அறிவியல் · தமிழ் வழி'}
         </div>
         <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">{title}</h1>
         <p className="text-sm sm:text-base text-indigo-100 mt-1">{subtitle}</p>
@@ -116,10 +128,10 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
             >
               <option value="all">
                 {isEn
-                  ? `All Lessons (1–${LESSONS_META.length})`
-                  : `அனைத்து பாடங்களும் (1–${LESSONS_META.length})`}
+                  ? `All Lessons (1–${lessonsMeta.length})`
+                  : `அனைத்து பாடங்களும் (1–${lessonsMeta.length})`}
               </option>
-              {LESSONS_META.map((l) => (
+              {lessonsMeta.map((l) => (
                 <option key={l.id} value={l.id}>
                   {isEn ? `Lesson ${l.id} – ${l.titleEn}` : `${l.numberLabel} – ${l.titleTa}`}
                 </option>
@@ -140,18 +152,30 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                 aria-label={isEn ? 'Select section' : 'மதிப்பெண் தேர்வு'}
                 className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500 min-h-[42px]"
               >
-                <option value="all">{isEn ? 'All Sections' : 'அனைத்துப் பகுதிகளும்'}</option>
+                <option value="all">{isEn ? (isCa ? 'All Parts' : 'All Sections') : 'அனைத்துப் பகுதிகளும்'}</option>
                 <option value={1}>
-                  {isEn ? 'SECTION – A (1 Mark)' : 'பகுதி - அ (1 மதிப்பெண்)'}
+                  {isEn ? (isCa ? 'PART – I (1 Mark)' : 'SECTION – A (1 Mark)') : 'பகுதி - அ (1 மதிப்பெண்)'}
                 </option>
                 <option value={2}>
-                  {isEn ? 'SECTION – B : Very Short Answers' : 'பகுதி - ஆ : குறு வினாக்கள்'}
+                  {isEn
+                    ? isCa
+                      ? 'PART – II : Very Short Answers'
+                      : 'SECTION – B : Very Short Answers'
+                    : 'பகுதி - ஆ : குறு வினாக்கள்'}
                 </option>
                 <option value={3}>
-                  {isEn ? 'SECTION – C : Short Answers' : 'பகுதி - இ : சிறு வினாக்கள்'}
+                  {isEn
+                    ? isCa
+                      ? 'PART – III : Short Answers'
+                      : 'SECTION – C : Short Answers'
+                    : 'பகுதி - இ : சிறு வினாக்கள்'}
                 </option>
                 <option value={5}>
-                  {isEn ? 'SECTION – D : Explain in detail' : 'பகுதி - ஈ : நெடு வினாக்கள்'}
+                  {isEn
+                    ? isCa
+                      ? 'PART – IV : Explain in detail'
+                      : 'SECTION – D : Explain in detail'
+                    : 'பகுதி - ஈ : நெடு வினாக்கள்'}
                 </option>
               </select>
             </div>
@@ -206,28 +230,50 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
 
       {/* Questions List or Empty State */}
       {filteredQuestions.length === 0 ? (
-        <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-10 text-center space-y-2">
+        <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-10 text-center space-y-3">
           {onlyBookmarks && (
             <Bookmark className="w-8 h-8 mx-auto text-amber-500 mb-2" />
           )}
           <p className="text-base font-bold text-slate-800 dark:text-slate-100">
-            {onlyBookmarks
-              ? isEn
-                ? 'You have not bookmarked any questions yet.'
-                : 'நீங்கள் இன்னும் எந்த வினாவையும் முக்கிய வினாவாகச் சேமிக்கவில்லை.'
-              : isEn
-                ? 'No questions match your current search or filter.'
-                : 'தேடிய சொல் அல்லது வடிப்பானுக்கு வினாக்கள் கிடைக்கவில்லை.'}
+            {allQuestions.length === 0 && !onlyBookmarks
+              ? 'Computer Applications (English Medium) questions are not yet available.'
+              : onlyBookmarks
+                ? isEn
+                  ? 'You have not bookmarked any questions yet.'
+                  : 'நீங்கள் இன்னும் எந்த வினாவையும் முக்கிய வினாவாகச் சேமிக்கவில்லை.'
+                : isEn
+                  ? 'No questions match your current search or filter.'
+                  : 'தேடிய சொல் அல்லது வடிப்பானுக்கு வினாக்கள் கிடைக்கவில்லை.'}
           </p>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            {onlyBookmarks
-              ? isEn
-                ? 'Tap the Bookmark icon on the top-right corner of any question card to save it here.'
-                : 'ஒவ்வொரு வினா அட்டையின் வலது மேல் மூலையில் உள்ள Bookmark குறியைத் தொட்டு சேமிக்கலாம்.'
-              : isEn
-                ? 'Try clearing or adjusting your filters.'
-                : 'வடிப்பான்களை மாற்றி மீண்டும் முயற்சிக்கவும்.'}
+            {allQuestions.length === 0 && !onlyBookmarks
+              ? 'Switch to Tamil Medium (தமிழ் வழி) for 11th Computer Applications or switch to Computer Science for English Medium.'
+              : onlyBookmarks
+                ? isEn
+                  ? 'Tap the Bookmark icon on the top-right corner of any question card to save it here.'
+                  : 'ஒவ்வொரு வினா அட்டையின் வலது மேல் மூலையில் உள்ள Bookmark குறியைத் தொட்டு சேமிக்கலாம்.'
+                : isEn
+                  ? 'Try clearing or adjusting your filters.'
+                  : 'வடிப்பான்களை மாற்றி மீண்டும் முயற்சிக்கவும்.'}
           </p>
+          {allQuestions.length === 0 && !onlyBookmarks && (
+            <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => onChangeMedium('ta')}
+                className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold whitespace-nowrap"
+              >
+                Switch to தமிழ் வழி (CA)
+              </button>
+              <button
+                type="button"
+                onClick={() => onChangeSubject('cs')}
+                className="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold whitespace-nowrap"
+              >
+                Switch to Computer Science (EN)
+              </button>
+            </div>
+          )}
         </div>
       ) : (
         <div className="space-y-4">
@@ -240,6 +286,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
               isCompleted={completedIds.has(q.id)}
               defaultShowAnswer={defaultShowAnswer}
               medium={medium}
+              subject={subject}
               selectedMcqIndex={mcqAnswers[q.id] ?? null}
               onSelectMcqOption={(qId, optIdx) =>
                 setMcqAnswers((prev) => ({ ...prev, [qId]: optIdx }))

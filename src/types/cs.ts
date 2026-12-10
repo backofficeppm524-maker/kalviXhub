@@ -1,5 +1,7 @@
 export type Medium = 'ta' | 'en';
 
+export type Subject = 'cs' | 'ca';
+
 export type MarkCategory = 1 | 2 | 3 | 5;
 
 export type QuestionSource = 'book_back' | 'additional' | 'model';
@@ -37,7 +39,10 @@ export type DiagramId =
   | 'inh_hybrid'
   | 'vis_private'
   | 'vis_protected'
-  | 'vis_public';
+  | 'vis_public'
+  | 'ca_calc_sales'
+  | 'ca_table_ch11_3m'
+  | 'ca_table_ch11_5m';
 
 export interface TableBlock {
   caption?: string;
@@ -120,6 +125,7 @@ export interface MockTestResult {
   id: string;
   dateIso: string;
   medium?: Medium;
+  subject?: Subject;
   lessonFilter: number | 'all';
   marksFilter: MarkCategory | 'all';
   totalQuestions: number;
@@ -132,6 +138,7 @@ export interface MockTestResult {
 
 export interface PrintExamMeta {
   medium?: Medium;
+  subject?: Subject;
   schoolName?: string;
   examTitle?: string;
   duration?: string;

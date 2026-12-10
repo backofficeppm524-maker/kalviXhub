@@ -10,8 +10,7 @@ import {
   RotateCcw,
   Search,
 } from 'lucide-react';
-import { LESSONS_META } from '../data/lessons';
-import { MarkCategory, Medium, PrintExamMeta, Question } from '../types/cs';
+import { LessonMeta, MarkCategory, Medium, PrintExamMeta, Question, Subject } from '../types/cs';
 import { PrintModalAction } from './PrintPreviewModal';
 import { QuestionCard } from './QuestionCard';
 
@@ -19,10 +18,14 @@ interface LessonDetailViewProps {
   lessonId: number;
   initialMarks: MarkCategory | 'all';
   allQuestions: Question[];
+  lessonsMeta: LessonMeta[];
   bookmarkedIds: Set<string>;
   completedIds: Set<string>;
   defaultShowAnswer: boolean;
   medium: Medium;
+  subject: Subject;
+  onChangeMedium: (medium: Medium) => void;
+  onChangeSubject: (subject: Subject) => void;
   onToggleBookmark: (id: string) => void;
   onToggleCompleted: (id: string) => void;
   onBackToDashboard: () => void;
@@ -86,14 +89,41 @@ const SECTION_META: Record<
   },
 };
 
+const CA_EN_SECTION_META: Record<MarkCategory, { badge: string; badgeBg: string; title: string }> = {
+  1: {
+    badge: 'I',
+    badgeBg: 'bg-violet-600 text-white',
+    title: 'PART – I : Choose the correct answer',
+  },
+  2: {
+    badge: 'II',
+    badgeBg: 'bg-blue-600 text-white',
+    title: 'PART – II : Very Short Answers',
+  },
+  3: {
+    badge: 'III',
+    badgeBg: 'bg-emerald-600 text-white',
+    title: 'PART – III : Short Answers',
+  },
+  5: {
+    badge: 'IV',
+    badgeBg: 'bg-pink-600 text-white',
+    title: 'PART – IV : Explain in detail',
+  },
+};
+
 export const LessonDetailView: React.FC<LessonDetailViewProps> = ({
   lessonId,
   initialMarks,
   allQuestions,
+  lessonsMeta,
   bookmarkedIds,
   completedIds,
   defaultShowAnswer,
   medium,
+  subject,
+  onChangeMedium,
+  onChangeSubject,
   onToggleBookmark,
   onToggleCompleted,
   onBackToDashboard,
@@ -101,7 +131,8 @@ export const LessonDetailView: React.FC<LessonDetailViewProps> = ({
   onPrintRequest,
 }) => {
   const isEn = medium === 'en';
-  const lesson = LESSONS_META.find((l) => l.id === lessonId) || LESSONS_META[0];
+  const isCa = subject === 'ca';
+  const lesson = lessonsMeta.find((l) => l.id === lessonId) || lessonsMeta[0];
   const [activeMarks, setActiveMarks] = useState<MarkCategory | 'all'>(initialMarks);
   const [searchQuery, setSearchQuery] = useState('');
   const [viewMode, setViewMode] = useState<'list' | 'single'>('list');
@@ -195,7 +226,7 @@ export const LessonDetailView: React.FC<LessonDetailViewProps> = ({
               </button>
               <button
                 type="button"
-                disabled={lessonId >= LESSONS_META.length}
+                disabled={lessonId >= lessonsMeta.length}
                 onClick={() => onSelectLesson(lessonId + 1)}
                 className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 disabled:opacity-40 text-xs font-semibold transition-colors min-h-[38px] whitespace-nowrap shrink-0"
               >
@@ -206,16 +237,22 @@ export const LessonDetailView: React.FC<LessonDetailViewProps> = ({
 
           <div className="max-w-3xl mx-auto text-center space-y-2.5">
             <div className="inline-block text-xs font-bold text-amber-300">
-              {isEn
-                ? '11th Standard · Computer Science · English Medium'
-                : '11ஆம் வகுப்பு · கணினி அறிவியல் · தமிழ் வழி'}
+              {isCa
+                ? isEn
+                  ? '11th Standard · Computer Applications · English Medium'
+                  : '11ஆம் வகுப்பு · கணினி பயன்பாடுகள் · தமிழ் வழி'
+                : isEn
+                  ? '11th Standard · Computer Science · English Medium'
+                  : '11ஆம் வகுப்பு · கணினி அறிவியல் · தமிழ் வழி'}
             </div>
             <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-balance">
               {lessonLabelTitle}
             </h1>
             <p className="text-sm sm:text-base text-violet-100">
               {isEn
-                ? 'SECTION A, B, C & D · Book Back Questions & Answers (1, 2, 3, 5 Marks)'
+                ? isCa
+                  ? 'PART – I, II, III & IV · Book Back Questions & Answers (1, 2, 3, 5 Marks)'
+                  : 'SECTION A, B, C & D · Book Back Questions & Answers (1, 2, 3, 5 Marks)'
                 : 'பகுதி - அ, ஆ, இ, ஈ · பாடநூல் வினா விடைகள் (1, 2, 3, 5 மதிப்பெண்கள்)'}
             </p>
 
@@ -241,7 +278,9 @@ export const LessonDetailView: React.FC<LessonDetailViewProps> = ({
             }`}
           >
             {isEn
-              ? 'SECTION – A : Choose the correct answer'
+              ? isCa
+                ? 'PART – I : Choose the correct answer'
+                : 'SECTION – A : Choose the correct answer'
               : 'பகுதி - அ : சரியான விடையைத் தேர்ந்தெடுத்து எழுதுக'}
           </button>
           <button
@@ -253,7 +292,11 @@ export const LessonDetailView: React.FC<LessonDetailViewProps> = ({
                 : 'bg-orange-500/90 hover:bg-orange-500 text-white'
             }`}
           >
-            {isEn ? 'SECTION – B : Very Short Answers' : 'பகுதி - ஆ : குறு வினாக்கள்'}
+            {isEn
+              ? isCa
+                ? 'PART – II : Very Short Answers'
+                : 'SECTION – B : Very Short Answers'
+              : 'பகுதி - ஆ : குறு வினாக்கள்'}
           </button>
           <button
             type="button"
@@ -264,7 +307,11 @@ export const LessonDetailView: React.FC<LessonDetailViewProps> = ({
                 : 'bg-emerald-600/90 hover:bg-emerald-600 text-white'
             }`}
           >
-            {isEn ? 'SECTION – C : Short Answers' : 'பகுதி - இ : சிறு வினாக்கள்'}
+            {isEn
+              ? isCa
+                ? 'PART – III : Short Answers'
+                : 'SECTION – C : Short Answers'
+              : 'பகுதி - இ : சிறு வினாக்கள்'}
           </button>
           <button
             type="button"
@@ -275,7 +322,11 @@ export const LessonDetailView: React.FC<LessonDetailViewProps> = ({
                 : 'bg-blue-600/90 hover:bg-blue-600 text-white'
             }`}
           >
-            {isEn ? 'SECTION – D : Explain in detail' : 'பகுதி - ஈ : நெடு வினாக்கள்'}
+            {isEn
+              ? isCa
+                ? 'PART – IV : Explain in detail'
+                : 'SECTION – D : Explain in detail'
+              : 'பகுதி - ஈ : நெடு வினாக்கள்'}
           </button>
           <button
             type="button"
@@ -434,22 +485,43 @@ export const LessonDetailView: React.FC<LessonDetailViewProps> = ({
 
       {/* Questions Content */}
       {filteredQuestions.length === 0 ? (
-        <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-10 text-center">
+        <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-10 text-center space-y-3">
           <p className="text-base font-bold text-slate-700 dark:text-slate-200">
-            {isEn
-              ? 'No questions found for the selected section or search.'
-              : 'தேர்ந்தெடுத்த வடிப்பான்களுக்கு வினாக்கள் இல்லை.'}
+            {allQuestions.length === 0
+              ? 'Computer Applications (English Medium) questions are not yet available.'
+              : isEn
+                ? 'No questions found for the selected section or search.'
+                : 'தேர்ந்தெடுத்த வடிப்பான்களுக்கு வினாக்கள் இல்லை.'}
           </p>
-          <button
-            type="button"
-            onClick={() => {
-              setActiveMarks('all');
-              setSearchQuery('');
-            }}
-            className="mt-3 px-4 py-2 rounded-xl bg-violet-600 text-white text-xs font-bold whitespace-nowrap"
-          >
-            {isEn ? 'Reset Filters' : 'வடிப்பான்களை மீட்டமை'}
-          </button>
+          {allQuestions.length === 0 ? (
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <button
+                type="button"
+                onClick={() => onChangeMedium('ta')}
+                className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold whitespace-nowrap"
+              >
+                Switch to தமிழ் வழி (CA)
+              </button>
+              <button
+                type="button"
+                onClick={() => onChangeSubject('cs')}
+                className="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold whitespace-nowrap"
+              >
+                Switch to Computer Science (EN)
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                setActiveMarks('all');
+                setSearchQuery('');
+              }}
+              className="mt-1 px-4 py-2 rounded-xl bg-violet-600 text-white text-xs font-bold whitespace-nowrap"
+            >
+              {isEn ? 'Reset Filters' : 'வடிப்பான்களை மீட்டமை'}
+            </button>
+          )}
         </div>
       ) : viewMode === 'single' ? (
         <div className="space-y-4">
@@ -461,6 +533,7 @@ export const LessonDetailView: React.FC<LessonDetailViewProps> = ({
             isCompleted={completedIds.has(filteredQuestions[singleIndex].id)}
             defaultShowAnswer={defaultShowAnswer}
             medium={medium}
+            subject={subject}
             selectedMcqIndex={mcqAnswers[filteredQuestions[singleIndex].id] ?? null}
             onSelectMcqOption={handleSelectMcq}
             onToggleBookmark={onToggleBookmark}
@@ -476,7 +549,7 @@ export const LessonDetailView: React.FC<LessonDetailViewProps> = ({
           {markSections.map((mark) => {
             const sectionQs = filteredQuestions.filter((q) => q.marks === mark);
             if (sectionQs.length === 0) return null;
-            const meta = SECTION_META[medium][mark];
+            const meta = isEn && isCa ? CA_EN_SECTION_META[mark] : SECTION_META[medium][mark];
 
             return (
               <section key={mark} className="space-y-4">
@@ -530,6 +603,7 @@ export const LessonDetailView: React.FC<LessonDetailViewProps> = ({
                       isCompleted={completedIds.has(q.id)}
                       defaultShowAnswer={defaultShowAnswer}
                       medium={medium}
+                      subject={subject}
                       selectedMcqIndex={mcqAnswers[q.id] ?? null}
                       onSelectMcqOption={handleSelectMcq}
                       onToggleBookmark={onToggleBookmark}
@@ -558,7 +632,7 @@ export const LessonDetailView: React.FC<LessonDetailViewProps> = ({
             className="rounded-xl bg-violet-600 hover:bg-violet-700 text-white p-4 text-left transition-colors flex flex-col justify-between"
           >
             <div className="text-xs font-bold text-violet-100">
-              {isEn ? 'SECTION – A (1 Mark)' : 'பகுதி - அ (1 மதிப்பெண்)'}
+              {isEn ? (isCa ? 'PART – I (1 Mark)' : 'SECTION – A (1 Mark)') : 'பகுதி - அ (1 மதிப்பெண்)'}
             </div>
             <div className="text-sm font-extrabold mt-0.5 leading-snug">
               {isEn ? 'Choose the correct answer' : 'சரியான விடையைத் தேர்ந்தெடுத்து எழுதுக'}
@@ -577,7 +651,7 @@ export const LessonDetailView: React.FC<LessonDetailViewProps> = ({
             className="rounded-xl bg-blue-600 hover:bg-blue-700 text-white p-4 text-left transition-colors flex flex-col justify-between"
           >
             <div className="text-xs font-bold text-blue-100">
-              {isEn ? 'SECTION – B (2 Marks)' : 'பகுதி - ஆ (2 மதிப்பெண்)'}
+              {isEn ? (isCa ? 'PART – II (2 Marks)' : 'SECTION – B (2 Marks)') : 'பகுதி - ஆ (2 மதிப்பெண்)'}
             </div>
             <div className="text-sm font-extrabold mt-0.5 leading-snug">
               {isEn ? 'Very Short Answers' : 'குறு வினாக்கள்'}
@@ -596,7 +670,7 @@ export const LessonDetailView: React.FC<LessonDetailViewProps> = ({
             className="rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white p-4 text-left transition-colors flex flex-col justify-between"
           >
             <div className="text-xs font-bold text-emerald-100">
-              {isEn ? 'SECTION – C (3 Marks)' : 'பகுதி - இ (3 மதிப்பெண்)'}
+              {isEn ? (isCa ? 'PART – III (3 Marks)' : 'SECTION – C (3 Marks)') : 'பகுதி - இ (3 மதிப்பெண்)'}
             </div>
             <div className="text-sm font-extrabold mt-0.5 leading-snug">
               {isEn ? 'Short Answers' : 'சிறு வினாக்கள்'}
@@ -615,7 +689,7 @@ export const LessonDetailView: React.FC<LessonDetailViewProps> = ({
             className="rounded-xl bg-pink-600 hover:bg-pink-700 text-white p-4 text-left transition-colors flex flex-col justify-between"
           >
             <div className="text-xs font-bold text-pink-100">
-              {isEn ? 'SECTION – D (5 Marks)' : 'பகுதி - ஈ (5 மதிப்பெண்)'}
+              {isEn ? (isCa ? 'PART – IV (5 Marks)' : 'SECTION – D (5 Marks)') : 'பகுதி - ஈ (5 மதிப்பெண்)'}
             </div>
             <div className="text-sm font-extrabold mt-0.5 leading-snug">
               {isEn ? 'Explain in detail' : 'நெடு வினாக்கள்'}

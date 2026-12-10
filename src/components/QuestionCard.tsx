@@ -9,7 +9,7 @@ import {
   EyeOff,
   XCircle,
 } from 'lucide-react';
-import { MarkCategory, Medium, Question, QuestionSource, TableBlock } from '../types/cs';
+import { MarkCategory, Medium, Question, QuestionSource, Subject, TableBlock } from '../types/cs';
 import { DiagramRenderer } from './DiagramRenderer';
 
 interface QuestionCardProps {
@@ -20,6 +20,7 @@ interface QuestionCardProps {
   isCompleted: boolean;
   defaultShowAnswer?: boolean;
   medium?: Medium;
+  subject?: Subject;
   selectedMcqIndex?: number | null;
   onSelectMcqOption?: (questionId: string, optionIdx: number) => void;
   onToggleBookmark: (questionId: string) => void;
@@ -41,6 +42,7 @@ const MARK_STYLES: Record<
     ring: string;
     labelTa: string;
     labelEn: string;
+    labelEnCa: string;
   }
 > = {
   1: {
@@ -50,6 +52,7 @@ const MARK_STYLES: Record<
     ring: 'focus-visible:ring-violet-500',
     labelTa: 'பகுதி - அ · 1 மதிப்பெண்',
     labelEn: 'SECTION – A · 1 Mark',
+    labelEnCa: 'PART – I · 1 Mark',
   },
   2: {
     badgeBg: 'bg-blue-600 text-white',
@@ -58,6 +61,7 @@ const MARK_STYLES: Record<
     ring: 'focus-visible:ring-blue-500',
     labelTa: 'பகுதி - ஆ · 2 மதிப்பெண்',
     labelEn: 'SECTION – B · 2 Marks',
+    labelEnCa: 'PART – II · 2 Marks',
   },
   3: {
     badgeBg: 'bg-emerald-600 text-white',
@@ -66,6 +70,7 @@ const MARK_STYLES: Record<
     ring: 'focus-visible:ring-emerald-500',
     labelTa: 'பகுதி - இ · 3 மதிப்பெண்',
     labelEn: 'SECTION – C · 3 Marks',
+    labelEnCa: 'PART – III · 3 Marks',
   },
   5: {
     badgeBg: 'bg-pink-600 text-white',
@@ -74,6 +79,7 @@ const MARK_STYLES: Record<
     ring: 'focus-visible:ring-pink-500',
     labelTa: 'பகுதி - ஈ · 5 மதிப்பெண்',
     labelEn: 'SECTION – D · 5 Marks',
+    labelEnCa: 'PART – IV · 5 Marks',
   },
 };
 
@@ -113,6 +119,7 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
   isCompleted,
   defaultShowAnswer = false,
   medium = 'ta',
+  subject = 'cs',
   selectedMcqIndex = null,
   onSelectMcqOption,
   onToggleBookmark,
@@ -226,7 +233,7 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
                 </>
               )}
               <span className="tabular-nums font-semibold text-slate-700 dark:text-slate-300">
-                {isEn ? style.labelEn : style.labelTa}
+                {isEn ? (subject === 'ca' ? style.labelEnCa : style.labelEn) : style.labelTa}
               </span>
               <span aria-hidden="true">·</span>
               <span>{SOURCE_LABELS[medium][question.source]}</span>

@@ -10,7 +10,7 @@ import { PrintSheet } from './components/PrintSheet';
 import { ProgressView, SettingsView } from './components/ProgressAndSettingsViews';
 import { QuestionBankView } from './components/QuestionBankView';
 import { Sidebar } from './components/Sidebar';
-import { getQuestionsByMedium } from './data/lessons';
+import { getLessonsMeta, getQuestionsBySubjectAndMedium } from './data/lessons';
 import {
   MarkCategory,
   Medium,
@@ -18,6 +18,7 @@ import {
   NavRoute,
   PrintExamMeta,
   Question,
+  Subject,
 } from './types/cs';
 
 const STORAGE_KEYS = {
@@ -28,6 +29,7 @@ const STORAGE_KEYS = {
   showAns: 'tn11cs_tm_show_ans_v1',
   fontSize: 'tn11cs_tm_font_size_v1',
   medium: 'tn11cs_tm_medium_v1',
+  subject: 'tn11_subject_v1',
 };
 
 function loadSet(key: string): Set<string> {
@@ -63,6 +65,14 @@ export default function App() {
       return localStorage.getItem(STORAGE_KEYS.medium) === 'en' ? 'en' : 'ta';
     } catch {
       return 'ta';
+    }
+  });
+
+  const [subject, setSubject] = useState<Subject>(() => {
+    try {
+      return localStorage.getItem(STORAGE_KEYS.subject) === 'ca' ? 'ca' : 'cs';
+    } catch {
+      return 'cs';
     }
   });
 
@@ -110,8 +120,10 @@ export default function App() {
   });
   const [printModalOpen, setPrintModalOpen] = useState(false);
 
-  const activeQuestions = getQuestionsByMedium(medium);
+  const activeLessonsMeta = getLessonsMeta(subject);
+  const activeQuestions = getQuestionsBySubjectAndMedium(subject, medium);
   const isEn = medium === 'en';
+  const isCa = subject === 'ca';
   const activeQuestionIds = new Set(activeQuestions.map((q) => q.id));
   const activeCompletedCount = [...completedIds].filter((id) => activeQuestionIds.has(id)).length;
   const activeBookmarkCount = [...bookmarkedIds].filter((id) => activeQuestionIds.has(id)).length;
@@ -128,15 +140,20 @@ export default function App() {
   useEffect(() => {
     document.documentElement.lang = medium === 'en' ? 'en' : 'ta';
     document.title =
-      medium === 'en'
-        ? 'KALVIX HUB – 11th Computer Science (English Medium)'
-        : 'KALVIX HUB – 11th Computer Science (தமிழ் வழி)';
+      subject === 'ca'
+        ? medium === 'en'
+          ? 'KALVIX HUB – 11th Computer Applications (English Medium)'
+          : 'KALVIX HUB – 11th Computer Applications (தமிழ் வழி)'
+        : medium === 'en'
+          ? 'KALVIX HUB – 11th Computer Science (English Medium)'
+          : 'KALVIX HUB – 11th Computer Science (தமிழ் வழி)';
     try {
       localStorage.setItem(STORAGE_KEYS.medium, medium);
+      localStorage.setItem(STORAGE_KEYS.subject, subject);
     } catch {
       // ignore
     }
-  }, [medium]);
+  }, [medium, subject]);
 
   useEffect(() => {
     try {
@@ -218,6 +235,12 @@ export default function App() {
     setTestHistory([]);
   };
 
+  const handleChangeSubject = (nextSubject: Subject) => {
+    setSubject(nextSubject);
+    setActiveLessonId(1);
+    setActiveLessonMarks('all');
+  };
+
   const handlePrintRequest = (
     questions: Question[],
     title: string,
@@ -230,7 +253,11 @@ export default function App() {
       questions,
       title,
       withAnswers,
-      examMeta: { ...examMeta, medium: examMeta?.medium ?? medium },
+      examMeta: {
+        ...examMeta,
+        medium: examMeta?.medium ?? medium,
+        subject: examMeta?.subject ?? subject,
+      },
       autoAction,
       nonce: prev.nonce + 1,
     }));
@@ -255,6 +282,8 @@ export default function App() {
           totalQuestions={activeQuestions.length}
           medium={medium}
           onChangeMedium={setMedium}
+          subject={subject}
+          onChangeSubject={handleChangeSubject}
         />
 
         {/* Main Content Column */}
@@ -280,7 +309,7 @@ export default function App() {
                   KALVIX HUB
                 </span>
                 <span className="hidden sm:inline md:hidden 2xl:inline text-xs sm:text-sm font-bold text-slate-500 dark:text-slate-400">
-                  · {isEn ? '11th CS · English' : '11th CS · தமிழ் வழி'}
+                  · {isCa ? (isEn ? '11th CA · English' : '11th CA · தமிழ் வழி') : isEn ? '11th CS · English' : '11th CS · தமிழ் வழி'}
                 </span>
               </button>
             </div>
@@ -373,9 +402,12 @@ export default function App() {
             {route === 'dashboard' && (
               <DashboardView
                 allQuestions={activeQuestions}
+                lessonsMeta={activeLessonsMeta}
                 completedIds={completedIds}
                 medium={medium}
+                subject={subject}
                 onChangeMedium={setMedium}
+                onChangeSubject={handleChangeSubject}
                 onOpenLesson={handleOpenLesson}
                 onNavigate={handleNavigate}
               />
@@ -384,8 +416,12 @@ export default function App() {
             {route === 'lessons' && (
               <LessonsOverviewView
                 allQuestions={activeQuestions}
+                lessonsMeta={activeLessonsMeta}
                 completedIds={completedIds}
                 medium={medium}
+                subject={subject}
+                onChangeMedium={setMedium}
+                onChangeSubject={handleChangeSubject}
                 onOpenLesson={handleOpenLesson}
               />
             )}
@@ -395,7 +431,11 @@ export default function App() {
                 lessonId={activeLessonId}
                 initialMarks={activeLessonMarks}
                 allQuestions={activeQuestions}
+                lessonsMeta={activeLessonsMeta}
                 medium={medium}
+                subject={subject}
+                onChangeMedium={setMedium}
+                onChangeSubject={handleChangeSubject}
                 bookmarkedIds={bookmarkedIds}
                 completedIds={completedIds}
                 defaultShowAnswer={defaultShowAnswer}
@@ -411,7 +451,9 @@ export default function App() {
               <QuestionBankView
                 title={
                   isEn
-                    ? 'SECTION – A : Choose the correct answer'
+                    ? subject === 'ca'
+                      ? 'PART – I : Choose the correct answer'
+                      : 'SECTION – A : Choose the correct answer'
                     : 'பகுதி - அ : சரியான விடையைத் தேர்ந்தெடுத்து எழுதுக'
                 }
                 subtitle={
@@ -421,7 +463,11 @@ export default function App() {
                 }
                 fixedMarks={1}
                 allQuestions={activeQuestions}
+                lessonsMeta={activeLessonsMeta}
                 medium={medium}
+                subject={subject}
+                onChangeMedium={setMedium}
+                onChangeSubject={handleChangeSubject}
                 bookmarkedIds={bookmarkedIds}
                 completedIds={completedIds}
                 defaultShowAnswer={defaultShowAnswer}
@@ -433,7 +479,13 @@ export default function App() {
 
             {route === 'marks_2' && (
               <QuestionBankView
-                title={isEn ? 'SECTION – B : Very Short Answers' : 'பகுதி - ஆ : குறு வினாக்கள்'}
+                title={
+                  isEn
+                    ? subject === 'ca'
+                      ? 'PART – II : Very Short Answers'
+                      : 'SECTION – B : Very Short Answers'
+                    : 'பகுதி - ஆ : குறு வினாக்கள்'
+                }
                 subtitle={
                   isEn
                     ? '2 Mark Book Back Questions & Concise Answers across all 18 chapters'
@@ -441,7 +493,11 @@ export default function App() {
                 }
                 fixedMarks={2}
                 allQuestions={activeQuestions}
+                lessonsMeta={activeLessonsMeta}
                 medium={medium}
+                subject={subject}
+                onChangeMedium={setMedium}
+                onChangeSubject={handleChangeSubject}
                 bookmarkedIds={bookmarkedIds}
                 completedIds={completedIds}
                 defaultShowAnswer={defaultShowAnswer}
@@ -453,7 +509,13 @@ export default function App() {
 
             {route === 'marks_3' && (
               <QuestionBankView
-                title={isEn ? 'SECTION – C : Short Answers' : 'பகுதி - இ : சிறு வினாக்கள்'}
+                title={
+                  isEn
+                    ? subject === 'ca'
+                      ? 'PART – III : Short Answers'
+                      : 'SECTION – C : Short Answers'
+                    : 'பகுதி - இ : சிறு வினாக்கள்'
+                }
                 subtitle={
                   isEn
                     ? '3 Mark Book Back Questions with tables, syntax, and examples'
@@ -461,7 +523,11 @@ export default function App() {
                 }
                 fixedMarks={3}
                 allQuestions={activeQuestions}
+                lessonsMeta={activeLessonsMeta}
                 medium={medium}
+                subject={subject}
+                onChangeMedium={setMedium}
+                onChangeSubject={handleChangeSubject}
                 bookmarkedIds={bookmarkedIds}
                 completedIds={completedIds}
                 defaultShowAnswer={defaultShowAnswer}
@@ -473,7 +539,13 @@ export default function App() {
 
             {route === 'marks_5' && (
               <QuestionBankView
-                title={isEn ? 'SECTION – D : Explain in detail' : 'பகுதி - ஈ : நெடு வினாக்கள்'}
+                title={
+                  isEn
+                    ? subject === 'ca'
+                      ? 'PART – IV : Explain in detail'
+                      : 'SECTION – D : Explain in detail'
+                    : 'பகுதி - ஈ : நெடு வினாக்கள்'
+                }
                 subtitle={
                   isEn
                     ? '5 Mark Book Back Questions with diagrams, truth tables, and algorithms'
@@ -481,7 +553,11 @@ export default function App() {
                 }
                 fixedMarks={5}
                 allQuestions={activeQuestions}
+                lessonsMeta={activeLessonsMeta}
                 medium={medium}
+                subject={subject}
+                onChangeMedium={setMedium}
+                onChangeSubject={handleChangeSubject}
                 bookmarkedIds={bookmarkedIds}
                 completedIds={completedIds}
                 defaultShowAnswer={defaultShowAnswer}
@@ -493,18 +569,26 @@ export default function App() {
 
             {route === 'custom_paper' && (
               <CustomQuestionPaperView
-                key={medium}
+                key={`${subject}-${medium}`}
                 allQuestions={activeQuestions}
+                lessonsMeta={activeLessonsMeta}
                 medium={medium}
+                subject={subject}
                 onChangeMedium={setMedium}
+                onChangeSubject={handleChangeSubject}
                 onPrintRequest={handlePrintRequest}
               />
             )}
 
             {route === 'mock_test' && (
               <MockTestView
+                key={`${subject}-${medium}`}
                 allQuestions={activeQuestions}
+                lessonsMeta={activeLessonsMeta}
                 medium={medium}
+                subject={subject}
+                onChangeMedium={setMedium}
+                onChangeSubject={handleChangeSubject}
                 onSaveResult={handleSaveTestResult}
               />
             )}
@@ -519,7 +603,11 @@ export default function App() {
                 }
                 onlyBookmarks
                 allQuestions={activeQuestions}
+                lessonsMeta={activeLessonsMeta}
                 medium={medium}
+                subject={subject}
+                onChangeMedium={setMedium}
+                onChangeSubject={handleChangeSubject}
                 bookmarkedIds={bookmarkedIds}
                 completedIds={completedIds}
                 defaultShowAnswer={defaultShowAnswer}
@@ -532,7 +620,9 @@ export default function App() {
             {route === 'progress' && (
               <ProgressView
                 allQuestions={activeQuestions}
+                lessonsMeta={activeLessonsMeta}
                 medium={medium}
+                subject={subject}
                 completedIds={completedIds}
                 bookmarkedIds={bookmarkedIds}
                 testHistory={testHistory}
@@ -544,6 +634,8 @@ export default function App() {
               <SettingsView
                 medium={medium}
                 onChangeMedium={setMedium}
+                subject={subject}
+                onChangeSubject={handleChangeSubject}
                 darkMode={darkMode}
                 onToggleDarkMode={() => setDarkMode((d) => !d)}
                 defaultShowAnswer={defaultShowAnswer}
@@ -564,9 +656,13 @@ export default function App() {
                 : 'கற்று உயர்வோம்! சிந்தித்து வளர்வோம்! சாதித்து வெல்வோம்!'}
             </div>
             <div>
-              {isEn
-                ? '11th Standard Computer Science · English Medium · Tamil Nadu State Board (2026–2027)'
-                : '11ஆம் வகுப்பு கணினி அறிவியல் · தமிழ் வழி · தமிழ்நாடு மாநிலப் பாடத்திட்டம் (2026–2027)'}
+              {isCa
+                ? isEn
+                  ? '11th Standard Computer Applications · English Medium · Tamil Nadu State Board (2026–2027)'
+                  : '11ஆம் வகுப்பு கணினி பயன்பாடுகள் · தமிழ் வழி · தமிழ்நாடு மாநிலப் பாடத்திட்டம் (2026–2027)'
+                : isEn
+                  ? '11th Standard Computer Science · English Medium · Tamil Nadu State Board (2026–2027)'
+                  : '11ஆம் வகுப்பு கணினி அறிவியல் · தமிழ் வழி · தமிழ்நாடு மாநிலப் பாடத்திட்டம் (2026–2027)'}
             </div>
           </footer>
         </div>

@@ -13,7 +13,7 @@ import {
   Settings,
   X,
 } from 'lucide-react';
-import { Medium, NavRoute } from '../types/cs';
+import { Medium, NavRoute, Subject } from '../types/cs';
 
 interface SidebarProps {
   activeRoute: NavRoute;
@@ -25,12 +25,15 @@ interface SidebarProps {
   totalQuestions: number;
   medium: Medium;
   onChangeMedium: (medium: Medium) => void;
+  subject: Subject;
+  onChangeSubject: (subject: Subject) => void;
 }
 
 const MENU_ITEMS: {
   route: NavRoute;
   labelTa: string;
   labelEn: string;
+  labelEnCa?: string;
   icon: React.ComponentType<{ className?: string }>;
   accent?: string;
 }[] = [
@@ -40,6 +43,7 @@ const MENU_ITEMS: {
     route: 'marks_1',
     labelTa: 'பகுதி - அ (1 மதிப்பெண்)',
     labelEn: 'SECTION – A (1 Mark)',
+    labelEnCa: 'PART – I (1 Mark)',
     icon: CheckSquare,
     accent: 'text-violet-600 dark:text-violet-400',
   },
@@ -47,6 +51,7 @@ const MENU_ITEMS: {
     route: 'marks_2',
     labelTa: 'பகுதி - ஆ : குறு வினாக்கள்',
     labelEn: 'SECTION – B : Very Short Answers',
+    labelEnCa: 'PART – II : Very Short Answers',
     icon: FileText,
     accent: 'text-blue-600 dark:text-blue-400',
   },
@@ -54,6 +59,7 @@ const MENU_ITEMS: {
     route: 'marks_3',
     labelTa: 'பகுதி - இ : சிறு வினாக்கள்',
     labelEn: 'SECTION – C : Short Answers',
+    labelEnCa: 'PART – III : Short Answers',
     icon: Layers,
     accent: 'text-emerald-600 dark:text-emerald-400',
   },
@@ -61,6 +67,7 @@ const MENU_ITEMS: {
     route: 'marks_5',
     labelTa: 'பகுதி - ஈ : நெடு வினாக்கள்',
     labelEn: 'SECTION – D : Explain in detail',
+    labelEnCa: 'PART – IV : Explain in detail',
     icon: ListChecks,
     accent: 'text-pink-600 dark:text-pink-400',
   },
@@ -93,8 +100,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
   totalQuestions,
   medium,
   onChangeMedium,
+  subject,
+  onChangeSubject,
 }) => {
   const isEn = medium === 'en';
+  const isCa = subject === 'ca';
   const effectiveRoute = activeRoute === 'lesson_detail' ? 'lessons' : activeRoute;
   const progressPct = totalQuestions > 0 ? Math.round((completedCount / totalQuestions) * 100) : 0;
 
@@ -110,14 +120,20 @@ export const Sidebar: React.FC<SidebarProps> = ({
           }}
           className="text-left focus-visible:outline-none space-y-0.5"
         >
-          <div className="text-lg font-black tracking-wider text-slate-900 dark:text-white">
+          <div className="text-xl font-black tracking-wider text-slate-900 dark:text-white">
             KALVIX HUB
           </div>
           <div className="text-[11px] font-bold text-violet-700 dark:text-violet-400">
             {isEn ? '11th Standard · English Medium' : '11ஆம் வகுப்பு · தமிழ் வழி'}
           </div>
           <div className="text-xs font-semibold text-slate-600 dark:text-slate-300">
-            {isEn ? 'Computer Science' : 'கணினி அறிவியல்'}
+            {isCa
+              ? isEn
+                ? 'Computer Applications'
+                : 'கணினி பயன்பாடுகள்'
+              : isEn
+                ? 'Computer Science'
+                : 'கணினி அறிவியல்'}
           </div>
         </button>
         <button
@@ -130,8 +146,37 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </button>
       </div>
 
-      {/* Medium Switcher */}
-      <div className="px-3 py-2.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/60">
+      {/* Subject & Medium Switchers */}
+      <div className="px-3 py-2.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+        <div
+          className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-200/75 dark:bg-slate-800"
+          role="group"
+          aria-label={isEn ? 'Select subject' : 'பாடப்பிரிவு தேர்வு'}
+        >
+          <button
+            type="button"
+            onClick={() => onChangeSubject('cs')}
+            className={`px-1.5 py-1.5 rounded-lg text-[11px] font-bold transition-colors text-center leading-tight ${
+              subject === 'cs'
+                ? 'bg-white dark:bg-slate-900 text-violet-700 dark:text-violet-300 shadow-xs'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+            }`}
+          >
+            {isEn ? 'Computer Science' : 'கணினி அறிவியல்'}
+          </button>
+          <button
+            type="button"
+            onClick={() => onChangeSubject('ca')}
+            className={`px-1.5 py-1.5 rounded-lg text-[11px] font-bold transition-colors text-center leading-tight ${
+              subject === 'ca'
+                ? 'bg-white dark:bg-slate-900 text-violet-700 dark:text-violet-300 shadow-xs'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+            }`}
+          >
+            {isEn ? 'Computer App.' : 'கணினி பயன்பாடுகள்'}
+          </button>
+        </div>
+
         <div
           className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-200/75 dark:bg-slate-800"
           role="group"
@@ -191,7 +236,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     isActive ? 'text-white' : item.accent || 'text-slate-500 dark:text-slate-400'
                   }`}
                 />
-                <span className="leading-snug">{isEn ? item.labelEn : item.labelTa}</span>
+                <span className="leading-snug">
+                  {isEn ? (isCa && item.labelEnCa ? item.labelEnCa : item.labelEn) : item.labelTa}
+                </span>
               </span>
               {item.route === 'bookmarks' && bookmarkCount > 0 && (
                 <span

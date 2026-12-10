@@ -1,5 +1,5 @@
 import React from 'react';
-import { MarkCategory, Medium, PrintExamMeta, Question } from '../types/cs';
+import { MarkCategory, Medium, PrintExamMeta, Question, Subject } from '../types/cs';
 import { DiagramRenderer } from './DiagramRenderer';
 
 interface PrintSheetProps {
@@ -24,6 +24,13 @@ const PART_PRINT_TITLES: Record<Medium, Record<MarkCategory, string>> = {
   },
 };
 
+const PART_PRINT_TITLES_CA_EN: Record<MarkCategory, string> = {
+  1: 'PART – I : Choose the correct answer',
+  2: 'PART – II : Very Short Answers',
+  3: 'PART – III : Short Answers',
+  5: 'PART – IV : Explain in detail',
+};
+
 export const PrintSheetContent: React.FC<PrintSheetProps> = ({
   title,
   questions,
@@ -33,7 +40,9 @@ export const PrintSheetContent: React.FC<PrintSheetProps> = ({
   if (questions.length === 0) return null;
 
   const medium: Medium = examMeta?.medium ?? 'ta';
+  const subject: Subject = examMeta?.subject ?? 'cs';
   const isEn = medium === 'en';
+  const isCa = subject === 'ca';
   const totalMarks = questions.reduce((sum, q) => sum + q.marks, 0);
   const grouped = Boolean(examMeta?.groupedByPart);
 
@@ -186,9 +195,13 @@ export const PrintSheetContent: React.FC<PrintSheetProps> = ({
           </div>
         )}
         <div className={`${grouped ? 'text-center' : ''} text-xs font-bold text-slate-600`}>
-          {isEn
-            ? '11th Standard · Computer Science · English Medium (Samacheer Kalvi 2026–2027)'
-            : '11ஆம் வகுப்பு · கணினி அறிவியல் · தமிழ் வழி (சமச்சீர் கல்வி 2026–2027)'}
+          {isCa
+            ? isEn
+              ? '11th Standard · Computer Applications · English Medium (Samacheer Kalvi 2026–2027)'
+              : '11ஆம் வகுப்பு · கணினி பயன்பாடுகள் · தமிழ் வழி (சமச்சீர் கல்வி 2026–2027)'
+            : isEn
+              ? '11th Standard · Computer Science · English Medium (Samacheer Kalvi 2026–2027)'
+              : '11ஆம் வகுப்பு · கணினி அறிவியல் · தமிழ் வழி (சமச்சீர் கல்வி 2026–2027)'}
         </div>
         <h1 className={`${grouped ? 'text-center' : ''} text-xl font-extrabold text-slate-900 mt-1`}>
           {examMeta?.examTitle || title}
@@ -233,7 +246,7 @@ export const PrintSheetContent: React.FC<PrintSheetProps> = ({
               <section key={mark} className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700 pb-1">
                   <h2 className="text-sm font-extrabold text-slate-900">
-                    {PART_PRINT_TITLES[medium][mark]}
+                    {isEn && isCa ? PART_PRINT_TITLES_CA_EN[mark] : PART_PRINT_TITLES[medium][mark]}
                   </h2>
                   <span className="text-xs font-bold text-slate-800">
                     ({partQs.length} × {mark} = {partTotal} {isEn ? 'Marks' : 'மதிப்பெண்கள்'})

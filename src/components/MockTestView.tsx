@@ -10,13 +10,16 @@ import {
   Shuffle,
   XCircle,
 } from 'lucide-react';
-import { LESSONS_META } from '../data/lessons';
-import { MarkCategory, Medium, MockTestResult, Question } from '../types/cs';
+import { LessonMeta, MarkCategory, Medium, MockTestResult, Question, Subject } from '../types/cs';
 import { DiagramRenderer } from './DiagramRenderer';
 
 interface MockTestViewProps {
   allQuestions: Question[];
+  lessonsMeta: LessonMeta[];
   medium: Medium;
+  subject: Subject;
+  onChangeMedium: (medium: Medium) => void;
+  onChangeSubject: (subject: Subject) => void;
   onSaveResult: (result: MockTestResult) => void;
 }
 
@@ -31,10 +34,15 @@ interface AnswerRecord {
 
 export const MockTestView: React.FC<MockTestViewProps> = ({
   allQuestions,
+  lessonsMeta,
   medium,
+  subject,
+  onChangeMedium,
+  onChangeSubject,
   onSaveResult,
 }) => {
   const isEn = medium === 'en';
+  const isCa = subject === 'ca';
   const [phase, setPhase] = useState<TestPhase>('setup');
   const [selectedLesson, setSelectedLesson] = useState<number | 'all'>('all');
   const [selectedMarks, setSelectedMarks] = useState<MarkCategory | 'all'>(1);
@@ -116,6 +124,8 @@ export const MockTestView: React.FC<MockTestViewProps> = ({
       onSaveResult({
         id: `test-${Date.now()}`,
         dateIso: new Date().toISOString(),
+        medium,
+        subject,
         lessonFilter: selectedLesson,
         marksFilter: selectedMarks,
         totalQuestions: testQuestions.length,
@@ -147,7 +157,13 @@ export const MockTestView: React.FC<MockTestViewProps> = ({
       {/* Header */}
       <section className="rounded-3xl bg-gradient-to-r from-[#1e1b4b] via-[#6d28d9] to-[#be185d] text-white px-6 py-7 shadow-md">
         <div className="text-xs font-bold text-amber-300 mb-1">
-          {isEn ? 'Self Assessment · Practice Exam' : 'சுய மதிப்பீடு · பயிற்சித் தேர்வு'}
+          {isCa
+            ? isEn
+              ? '11th Standard · Computer Applications · Self Assessment'
+              : '11ஆம் வகுப்பு · கணினி பயன்பாடுகள் · சுய மதிப்பீடு'
+            : isEn
+              ? '11th Standard · Computer Science · Self Assessment'
+              : '11ஆம் வகுப்பு · கணினி அறிவியல் · சுய மதிப்பீடு'}
         </div>
         <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
           {isEn ? 'Mock Test' : 'மாதிரி தேர்வு (Mock Test)'}
@@ -158,6 +174,35 @@ export const MockTestView: React.FC<MockTestViewProps> = ({
             : 'பாடம் மற்றும் மதிப்பெண் வகையைத் தேர்ந்தெடுத்து உடனடி மதிப்பீட்டுடன் பயிற்சி செய்யுங்கள்.'}
         </p>
       </section>
+
+      {allQuestions.length === 0 && (
+        <section className="rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <h2 className="text-sm sm:text-base font-extrabold text-amber-950 dark:text-amber-100">
+              Computer Applications (English Medium) questions are not yet available
+            </h2>
+            <p className="text-xs sm:text-sm text-amber-800 dark:text-amber-200">
+              Switch to Tamil Medium (தமிழ் வழி) to take a mock test in 11th Computer Applications, or switch to Computer Science (English Medium).
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => onChangeMedium('ta')}
+              className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold whitespace-nowrap min-h-[38px]"
+            >
+              Switch to தமிழ் வழி (CA)
+            </button>
+            <button
+              type="button"
+              onClick={() => onChangeSubject('cs')}
+              className="px-4 py-2 rounded-xl bg-slate-900 dark:bg-violet-600 hover:opacity-90 text-white text-xs font-bold whitespace-nowrap min-h-[38px]"
+            >
+              Switch to Computer Science (EN)
+            </button>
+          </div>
+        </section>
+      )}
 
       {/* SETUP PHASE */}
       {phase === 'setup' && (
@@ -176,10 +221,10 @@ export const MockTestView: React.FC<MockTestViewProps> = ({
               >
                 <option value="all">
                   {isEn
-                    ? `All Chapters (Chapter 1 – ${LESSONS_META.length})`
-                    : `அனைத்து பாடங்களும் (பாடம் 1 – ${LESSONS_META.length})`}
+                    ? `All Chapters (Chapter 1 – ${lessonsMeta.length})`
+                    : `அனைத்து பாடங்களும் (பாடம் 1 – ${lessonsMeta.length})`}
                 </option>
-                {LESSONS_META.map((l) => (
+                {lessonsMeta.map((l) => (
                   <option key={l.id} value={l.id}>
                     {isEn ? `Chapter ${l.id} – ${l.titleEn}` : `${l.numberLabel} – ${l.titleTa}`}
                   </option>
@@ -202,26 +247,38 @@ export const MockTestView: React.FC<MockTestViewProps> = ({
               >
                 <option value={1}>
                   {isEn
-                    ? 'SECTION – A : Choose the correct answer (1 Mark)'
+                    ? isCa
+                      ? 'PART – I : Choose the correct answer (1 Mark)'
+                      : 'SECTION – A : Choose the correct answer (1 Mark)'
                     : 'பகுதி - அ : சரியான விடையைத் தேர்ந்தெடுத்து எழுதுக (1 மதிப்பெண்)'}
                 </option>
                 <option value={2}>
                   {isEn
-                    ? 'SECTION – B : Very Short Answers (2 Marks)'
+                    ? isCa
+                      ? 'PART – II : Very Short Answers (2 Marks)'
+                      : 'SECTION – B : Very Short Answers (2 Marks)'
                     : 'பகுதி - ஆ : குறு வினாக்கள் (2 மதிப்பெண்)'}
                 </option>
                 <option value={3}>
                   {isEn
-                    ? 'SECTION – C : Short Answers (3 Marks)'
+                    ? isCa
+                      ? 'PART – III : Short Answers (3 Marks)'
+                      : 'SECTION – C : Short Answers (3 Marks)'
                     : 'பகுதி - இ : சிறு வினாக்கள் (3 மதிப்பெண்)'}
                 </option>
                 <option value={5}>
                   {isEn
-                    ? 'SECTION – D : Explain in detail (5 Marks)'
+                    ? isCa
+                      ? 'PART – IV : Explain in detail (5 Marks)'
+                      : 'SECTION – D : Explain in detail (5 Marks)'
                     : 'பகுதி - ஈ : நெடு வினாக்கள் (5 மதிப்பெண்)'}
                 </option>
                 <option value="all">
-                  {isEn ? 'All Sections (Mixed Test)' : 'அனைத்துப் பகுதிகளும் (கலப்புத் தேர்வு)'}
+                  {isEn
+                    ? isCa
+                      ? 'All Parts (Mixed Test)'
+                      : 'All Sections (Mixed Test)'
+                    : 'அனைத்துப் பகுதிகளும் (கலப்புத் தேர்வு)'}
                 </option>
               </select>
             </div>

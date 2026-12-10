@@ -876,6 +876,122 @@ export const DiagramRenderer: React.FC<DiagramRendererProps> = ({ diagramId, med
     case 'vis_public':
       return <VisibilityDiagram mode="public" isEn={isEn} />;
 
+    case 'ca_calc_sales':
+      return (
+        <div className="my-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 p-4 overflow-x-auto">
+          <div className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">
+            {isEn ? 'OpenOffice Calc Sales Spreadsheet' : 'ஓபன் ஆஃபீஸ் கால்க் விற்பனை அட்டவணை'}
+          </div>
+          <svg viewBox="0 0 480 205" className="w-full max-w-md mx-auto h-auto text-slate-800 dark:text-slate-100">
+            {/* Outer border */}
+            <rect x="10" y="10" width="460" height="182" rx="4" fill="#ffffff" stroke="#334155" strokeWidth="1.4" />
+            {/* Header Row & Col A Header Background */}
+            <rect x="10" y="10" width="460" height="26" fill="#e2e8f0" stroke="#334155" strokeWidth="1.2" />
+            <rect x="10" y="10" width="40" height="182" fill="#e2e8f0" stroke="#334155" strokeWidth="1.2" />
+            {/* Horizontal grid lines */}
+            {[36, 62, 88, 114, 140, 166].map((y) => (
+              <line key={y} x1="10" y1={y} x2="470" y2={y} stroke="#475569" strokeWidth="1" />
+            ))}
+            {/* Vertical grid lines */}
+            {[50, 120, 205, 290, 375].map((x) => (
+              <line key={x} x1={x} y1="10" x2={x} y2="192" stroke="#475569" strokeWidth="1" />
+            ))}
+            {/* Column labels */}
+            {[
+              { x: 85, t: 'A' },
+              { x: 162, t: 'B' },
+              { x: 247, t: 'C' },
+              { x: 332, t: 'D' },
+              { x: 422, t: 'E' },
+            ].map((c) => (
+              <text key={c.t} x={c.x} y="27" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#0f172a">
+                {c.t}
+              </text>
+            ))}
+            {/* Row numbers */}
+            {[
+              { y: 53, t: '1' },
+              { y: 79, t: '2' },
+              { y: 105, t: '3' },
+              { y: 131, t: '4' },
+              { y: 157, t: '5' },
+              { y: 183, t: '6' },
+            ].map((r) => (
+              <text key={r.t} x="30" y={r.y} textAnchor="middle" fontSize="11" fontWeight="700" fill="#0f172a">
+                {r.t}
+              </text>
+            ))}
+            {/* Table data */}
+            {[
+              { y: 53, vals: ['Year', 'Chennai', 'Madurai', 'Trichy', 'Coimbatore'], bold: true },
+              { y: 79, vals: ['2012', '1500', '1250', '1000', '500'], bold: false },
+              { y: 105, vals: ['2013', '1600', '1000', '950', '350'], bold: false },
+              { y: 131, vals: ['2014', '1900', '1320', '750', '300'], bold: false },
+              { y: 157, vals: ['2015', '1850', '1415', '820', '200'], bold: false },
+              { y: 183, vals: ['2016', '1950', '1240', '920', '250'], bold: false },
+            ].map((row, idx) => (
+              <g key={idx}>
+                <text x="85" y={row.y} textAnchor="middle" fontSize="11" fontWeight={row.bold ? '700' : '500'} fill="#0f172a">
+                  {row.vals[0]}
+                </text>
+                <text x="162" y={row.y} textAnchor="middle" fontSize="11" fontWeight={row.bold ? '700' : '500'} fill="#0f172a">
+                  {row.vals[1]}
+                </text>
+                <text x="247" y={row.y} textAnchor="middle" fontSize="11" fontWeight={row.bold ? '700' : '500'} fill="#0f172a">
+                  {row.vals[2]}
+                </text>
+                <text x="332" y={row.y} textAnchor="middle" fontSize="11" fontWeight={row.bold ? '700' : '500'} fill="#0f172a">
+                  {row.vals[3]}
+                </text>
+                <text x="422" y={row.y} textAnchor="middle" fontSize="11" fontWeight={row.bold ? '700' : '500'} fill="#0f172a">
+                  {row.vals[4]}
+                </text>
+              </g>
+            ))}
+          </svg>
+        </div>
+      );
+
+    case 'ca_table_ch11_3m':
+      return (
+        <div className="my-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 p-4">
+          <svg viewBox="0 0 220 90" className="w-full max-w-[200px] mx-auto h-auto">
+            <rect x="20" y="12" width="180" height="66" fill="#ffffff" stroke="#1e293b" strokeWidth="1.6" />
+            <line x1="110" y1="12" x2="110" y2="78" stroke="#1e293b" strokeWidth="1.4" />
+            <line x1="110" y1="45" x2="200" y2="45" stroke="#1e293b" strokeWidth="1.4" />
+            <text x="65" y="49" textAnchor="middle" fontSize="15" fontWeight="700" fill="#0f172a">A</text>
+            <text x="155" y="33" textAnchor="middle" fontSize="15" fontWeight="700" fill="#0f172a">B</text>
+            <text x="155" y="66" textAnchor="middle" fontSize="15" fontWeight="700" fill="#0f172a">C</text>
+          </svg>
+        </div>
+      );
+
+    case 'ca_table_ch11_5m':
+      return (
+        <div className="my-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 p-4">
+          <svg viewBox="0 0 340 120" className="w-full max-w-xs mx-auto h-auto">
+            <rect x="15" y="12" width="310" height="96" fill="#ffffff" stroke="#1e293b" strokeWidth="1.6" />
+            {/* Vertical divider between A and right grid */}
+            <line x1="77" y1="12" x2="77" y2="108" stroke="#1e293b" strokeWidth="1.4" />
+            {/* Horizontal divider under B */}
+            <line x1="77" y1="44" x2="325" y2="44" stroke="#1e293b" strokeWidth="1.4" />
+            {/* Horizontal divider under C D E */}
+            <line x1="77" y1="76" x2="263" y2="76" stroke="#1e293b" strokeWidth="1.4" />
+            {/* Vertical dividers for C, D, E, G */}
+            <line x1="139" y1="44" x2="139" y2="76" stroke="#1e293b" strokeWidth="1.4" />
+            <line x1="201" y1="44" x2="201" y2="76" stroke="#1e293b" strokeWidth="1.4" />
+            <line x1="263" y1="44" x2="263" y2="108" stroke="#1e293b" strokeWidth="1.4" />
+            <text x="46" y="65" textAnchor="middle" fontSize="15" fontWeight="700" fill="#0f172a">A</text>
+            <text x="201" y="33" textAnchor="middle" fontSize="15" fontWeight="700" fill="#0f172a">B</text>
+            <text x="108" y="65" textAnchor="middle" fontSize="15" fontWeight="700" fill="#0f172a">C</text>
+            <text x="170" y="65" textAnchor="middle" fontSize="15" fontWeight="700" fill="#0f172a">D</text>
+            <text x="232" y="65" textAnchor="middle" fontSize="15" fontWeight="700" fill="#0f172a">E</text>
+            <text x="170" y="97" textAnchor="middle" fontSize="15" fontWeight="700" fill="#0f172a">F</text>
+            <text x="294" y="80" textAnchor="middle" fontSize="15" fontWeight="700" fill="#0f172a">G</text>
+          </svg>
+        </div>
+      );
+
     default:
       return null;
   }

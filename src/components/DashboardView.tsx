@@ -26,14 +26,16 @@ import {
   Sparkles,
   Workflow,
 } from 'lucide-react';
-import { LESSONS_META } from '../data/lessons';
-import { LessonMeta, MarkCategory, Medium, NavRoute, Question } from '../types/cs';
+import { LessonMeta, MarkCategory, Medium, NavRoute, Question, Subject } from '../types/cs';
 
 interface DashboardViewProps {
   allQuestions: Question[];
+  lessonsMeta: LessonMeta[];
   completedIds: Set<string>;
   medium: Medium;
+  subject: Subject;
   onChangeMedium: (medium: Medium) => void;
+  onChangeSubject: (subject: Subject) => void;
   onOpenLesson: (lessonId: number, initialMarks?: MarkCategory | 'all') => void;
   onNavigate: (route: NavRoute) => void;
 }
@@ -61,18 +63,22 @@ const LESSON_ICONS: Record<LessonMeta['iconName'], React.ComponentType<{ classNa
 
 export const DashboardView: React.FC<DashboardViewProps> = ({
   allQuestions,
+  lessonsMeta,
   completedIds,
   medium,
+  subject,
   onChangeMedium,
+  onChangeSubject,
   onOpenLesson,
   onNavigate,
 }) => {
   const isEn = medium === 'en';
+  const isCa = subject === 'ca';
   const totalQuestions = allQuestions.length;
   const completedCount = allQuestions.filter((q) => completedIds.has(q.id)).length;
   const overallProgress = totalQuestions > 0 ? Math.round((completedCount / totalQuestions) * 100) : 0;
 
-  const lessonsCompletedCount = LESSONS_META.filter((lesson) => {
+  const lessonsCompletedCount = lessonsMeta.filter((lesson) => {
     const qs = allQuestions.filter((q) => q.lessonId === lesson.id);
     return qs.length > 0 && qs.every((q) => completedIds.has(q.id));
   }).length;
@@ -92,21 +98,60 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 : 'கற்று உயர்வோம்! சிந்தித்து வளர்வோம்! சாதித்து வெல்வோம்!'}
             </p>
             <div className="inline-block text-xs sm:text-sm font-bold tracking-wide text-amber-300 pt-0.5">
-              {isEn
-                ? '11th Standard · Computer Science · Tamil Nadu State Board (2026–2027)'
-                : '11ஆம் வகுப்பு · கணினி அறிவியல் · தமிழ்நாடு மாநிலப் பாடத்திட்டம் (2026–2027)'}
+              {isCa
+                ? isEn
+                  ? '11th Standard · Computer Applications · Tamil Nadu State Board (2026–2027)'
+                  : '11ஆம் வகுப்பு · கணினி பயன்பாடுகள் · தமிழ்நாடு மாநிலப் பாடத்திட்டம் (2026–2027)'
+                : isEn
+                  ? '11th Standard · Computer Science · Tamil Nadu State Board (2026–2027)'
+                  : '11ஆம் வகுப்பு · கணினி அறிவியல் · தமிழ்நாடு மாநிலப் பாடத்திட்டம் (2026–2027)'}
             </div>
             <div className="text-base sm:text-lg font-bold tracking-tight text-white/95 text-balance pt-1">
-              {isEn ? '11th STANDARD COMPUTER SCIENCE' : '11ஆம் வகுப்பு கணினி அறிவியல்'}
+              {isCa
+                ? isEn
+                  ? '11th STANDARD COMPUTER APPLICATIONS'
+                  : '11ஆம் வகுப்பு கணினி பயன்பாடுகள்'
+                : isEn
+                  ? '11th STANDARD COMPUTER SCIENCE'
+                  : '11ஆம் வகுப்பு கணினி அறிவியல்'}
             </div>
             <p className="text-sm sm:text-base font-medium text-violet-100">
               {isEn
-                ? `English Medium – Interactive Learning Portal (Lessons 1 to ${LESSONS_META.length})`
-                : `தமிழ் வழி – Interactive Learning Portal (பாடங்கள் 1 முதல் ${LESSONS_META.length} வரை)`}
+                ? `English Medium – Interactive Learning Portal (Lessons 1 to ${lessonsMeta.length})`
+                : `தமிழ் வழி – Interactive Learning Portal (பாடங்கள் 1 முதல் ${lessonsMeta.length} வரை)`}
             </p>
 
-            {/* Medium Toggle inside Hero */}
-            <div className="pt-1 flex justify-center">
+            {/* Subject & Medium Toggles inside Hero */}
+            <div className="pt-1 flex flex-wrap items-center justify-center gap-2.5">
+              <div
+                className="inline-flex items-center gap-1 p-1 rounded-xl bg-white/15 backdrop-blur-sm border border-white/20"
+                role="group"
+                aria-label={isEn ? 'Subject Switcher' : 'பாடப்பிரிவு மாற்றம்'}
+              >
+                <button
+                  type="button"
+                  onClick={() => onChangeSubject('cs')}
+                  className={`px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-colors whitespace-nowrap ${
+                    subject === 'cs'
+                      ? 'bg-cyan-400 text-slate-950 shadow-xs'
+                      : 'text-white/90 hover:bg-white/10'
+                  }`}
+                >
+                  {isEn ? 'Computer Science' : 'கணினி அறிவியல்'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onChangeSubject('ca')}
+                  className={`px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-colors whitespace-nowrap ${
+                    subject === 'ca'
+                      ? 'bg-cyan-400 text-slate-950 shadow-xs'
+                      : 'text-white/90 hover:bg-white/10'
+                  }`}
+                >
+                  {isEn ? 'Computer Applications' : 'கணினி பயன்பாடுகள்'}
+                </button>
+              </div>
+
               <div
                 className="inline-flex items-center gap-1 p-1 rounded-xl bg-white/15 backdrop-blur-sm border border-white/20"
                 role="group"
@@ -142,7 +187,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <Sparkles className="w-5 h-5 text-amber-300 shrink-0 mt-0.5" />
               <p className="text-xs sm:text-sm text-white/95 leading-relaxed">
                 {isEn
-                  ? 'Practice all Book Back Questions & Answers across SECTION – A (Choose the correct answer), SECTION – B (Very Short Answers), SECTION – C (Short Answers), and SECTION – D (Explain in detail) with interactive diagrams!'
+                  ? isCa
+                    ? 'Practice all Book Back Questions & Answers across PART – I (Choose the correct answer), PART – II (Very Short Answers), PART – III (Short Answers), and PART – IV (Explain in detail) with interactive diagrams!'
+                    : 'Practice all Book Back Questions & Answers across SECTION – A (Choose the correct answer), SECTION – B (Very Short Answers), SECTION – C (Short Answers), and SECTION – D (Explain in detail) with interactive diagrams!'
                   : 'பகுதி - அ (சரியான விடையைத் தேர்ந்தெடுத்து எழுதுக), பகுதி - ஆ (குறு வினாக்கள்), பகுதி - இ (சிறு வினாக்கள்) மற்றும் பகுதி - ஈ (நெடு வினாக்கள்) ஆகிய அனைத்துப் பாடநூல் வினா விடைகளையும் விளக்கப்படங்களுடன் பயிற்சி செய்யுங்கள்!'}
               </p>
             </div>
@@ -157,7 +204,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             className="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs sm:text-sm font-bold transition-colors whitespace-nowrap shrink-0 min-h-[40px]"
           >
             {isEn
-              ? 'SECTION – A : Choose the correct answer'
+              ? isCa
+                ? 'PART – I : Choose the correct answer'
+                : 'SECTION – A : Choose the correct answer'
               : 'பகுதி - அ : சரியான விடையைத் தேர்ந்தெடுத்து எழுதுக'}
           </button>
           <button
@@ -165,21 +214,33 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             onClick={() => onNavigate('marks_2')}
             className="px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-400 text-white text-xs sm:text-sm font-bold transition-colors whitespace-nowrap shrink-0 min-h-[40px]"
           >
-            {isEn ? 'SECTION – B : Very Short Answers' : 'பகுதி - ஆ : குறு வினாக்கள்'}
+            {isEn
+              ? isCa
+                ? 'PART – II : Very Short Answers'
+                : 'SECTION – B : Very Short Answers'
+              : 'பகுதி - ஆ : குறு வினாக்கள்'}
           </button>
           <button
             type="button"
             onClick={() => onNavigate('marks_3')}
             className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold transition-colors whitespace-nowrap shrink-0 min-h-[40px]"
           >
-            {isEn ? 'SECTION – C : Short Answers' : 'பகுதி - இ : சிறு வினாக்கள்'}
+            {isEn
+              ? isCa
+                ? 'PART – III : Short Answers'
+                : 'SECTION – C : Short Answers'
+              : 'பகுதி - இ : சிறு வினாக்கள்'}
           </button>
           <button
             type="button"
             onClick={() => onNavigate('marks_5')}
             className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-bold transition-colors whitespace-nowrap shrink-0 min-h-[40px]"
           >
-            {isEn ? 'SECTION – D : Explain in detail' : 'பகுதி - ஈ : நெடு வினாக்கள்'}
+            {isEn
+              ? isCa
+                ? 'PART – IV : Explain in detail'
+                : 'SECTION – D : Explain in detail'
+              : 'பகுதி - ஈ : நெடு வினாக்கள்'}
           </button>
           <button
             type="button"
@@ -200,6 +261,35 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
       </section>
 
+      {totalQuestions === 0 && (
+        <section className="rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <h2 className="text-sm sm:text-base font-extrabold text-amber-950 dark:text-amber-100">
+              Computer Applications (English Medium) questions have not been added yet
+            </h2>
+            <p className="text-xs sm:text-sm text-amber-800 dark:text-amber-200">
+              11th Computer Applications is currently available in Tamil Medium (தமிழ் வழி), and 11th Computer Science is available in both Tamil and English Medium.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => onChangeMedium('ta')}
+              className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold whitespace-nowrap min-h-[38px]"
+            >
+              Switch to தமிழ் வழி (CA)
+            </button>
+            <button
+              type="button"
+              onClick={() => onChangeSubject('cs')}
+              className="px-4 py-2 rounded-xl bg-slate-900 dark:bg-violet-600 hover:opacity-90 text-white text-xs font-bold whitespace-nowrap min-h-[38px]"
+            >
+              Switch to Computer Science (EN)
+            </button>
+          </div>
+        </section>
+      )}
+
       {/* 4 Key Overview Metrics */}
       <section
         className="grid grid-cols-2 lg:grid-cols-4 gap-4"
@@ -211,7 +301,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <BookOpen className="w-4 h-4 text-violet-600 dark:text-violet-400" />
           </div>
           <div className="mt-2 text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white font-mono tabular-nums">
-            {LESSONS_META.length}
+            {lessonsMeta.length}
           </div>
           <div className="mt-1 text-xs text-slate-500 dark:text-slate-400">
             {isEn ? 'Academic Year 2026–2027' : 'கல்வியாண்டு 2026–2027'}
@@ -237,7 +327,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
           </div>
           <div className="mt-2 text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white font-mono tabular-nums">
-            {lessonsCompletedCount} / {LESSONS_META.length}
+            {lessonsCompletedCount} / {lessonsMeta.length}
           </div>
           <div className="mt-1 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
             {completedCount} {isEn ? 'questions learned' : 'வினாக்கள் கற்றது'}
@@ -262,11 +352,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       </section>
 
       {/* 18 Lesson Cards Grid */}
-      <section aria-label={isEn ? `Lessons 1 to ${LESSONS_META.length}` : `பாடங்கள் 1 முதல் ${LESSONS_META.length}`}>
+      <section aria-label={isEn ? `Lessons 1 to ${lessonsMeta.length}` : `பாடங்கள் 1 முதல் ${lessonsMeta.length}`}>
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div>
             <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">
-              {isEn ? `Lessons 1–${LESSONS_META.length}` : `பாடங்கள் 1–${LESSONS_META.length}`}
+              {isEn ? `Lessons 1–${lessonsMeta.length}` : `பாடங்கள் 1–${lessonsMeta.length}`}
             </h2>
             <p className="text-sm text-slate-600 dark:text-slate-400">
               {isEn
@@ -285,7 +375,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-          {LESSONS_META.map((lesson) => {
+          {lessonsMeta.map((lesson) => {
             const Icon = LESSON_ICONS[lesson.iconName];
             const lessonQuestions = allQuestions.filter((q) => q.lessonId === lesson.id);
             const lessonDone = lessonQuestions.filter((q) => completedIds.has(q.id)).length;

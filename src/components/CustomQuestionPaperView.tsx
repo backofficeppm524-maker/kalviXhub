@@ -14,15 +14,17 @@ import {
   Shuffle,
   Trash2,
 } from 'lucide-react';
-import { LESSONS_META } from '../data/lessons';
-import { MarkCategory, Medium, PrintExamMeta, Question } from '../types/cs';
+import { LessonMeta, MarkCategory, Medium, PrintExamMeta, Question, Subject } from '../types/cs';
 import { DiagramRenderer } from './DiagramRenderer';
 import { PrintModalAction } from './PrintPreviewModal';
 
 interface CustomQuestionPaperViewProps {
   allQuestions: Question[];
+  lessonsMeta: LessonMeta[];
   medium: Medium;
+  subject: Subject;
   onChangeMedium: (medium: Medium) => void;
+  onChangeSubject: (subject: Subject) => void;
   onPrintRequest: (
     questions: Question[],
     title: string,
@@ -132,7 +134,31 @@ const PART_INFO: Record<
   },
 };
 
-const ALL_LESSON_IDS = LESSONS_META.map((l) => l.id);
+const PART_INFO_CA_EN: Record<
+  MarkCategory,
+  { label: string; shortLabel: string; accentClass: string }
+> = {
+  1: {
+    label: 'PART – I : Choose the correct answer',
+    shortLabel: 'PART – I (1M)',
+    accentClass: 'text-violet-700 dark:text-violet-300',
+  },
+  2: {
+    label: 'PART – II : Very Short Answers',
+    shortLabel: 'PART – II (2M)',
+    accentClass: 'text-blue-700 dark:text-blue-300',
+  },
+  3: {
+    label: 'PART – III : Short Answers',
+    shortLabel: 'PART – III (3M)',
+    accentClass: 'text-emerald-700 dark:text-emerald-300',
+  },
+  5: {
+    label: 'PART – IV : Explain in detail',
+    shortLabel: 'PART – IV (5M)',
+    accentClass: 'text-pink-700 dark:text-pink-300',
+  },
+};
 
 function shuffleArray<T>(items: T[]): T[] {
   const arr = [...items];
@@ -208,14 +234,26 @@ function buildCountsForTotalMarks(
 
 export const CustomQuestionPaperView: React.FC<CustomQuestionPaperViewProps> = ({
   allQuestions,
+  lessonsMeta,
   medium,
+  subject,
   onChangeMedium,
+  onChangeSubject,
   onPrintRequest,
 }) => {
   const isEn = medium === 'en';
-  const storageKey = isEn ? 'tn11cs_en_custom_paper_v1' : 'tn11cs_tm_custom_paper_v1';
+  const isCa = subject === 'ca';
+  const allLessonIds = useMemo(() => lessonsMeta.map((l) => l.id), [lessonsMeta]);
+  const storageKey =
+    subject === 'ca'
+      ? isEn
+        ? 'tn11ca_en_custom_paper_v1'
+        : 'tn11ca_tm_custom_paper_v1'
+      : isEn
+        ? 'tn11cs_en_custom_paper_v1'
+        : 'tn11cs_tm_custom_paper_v1';
   const presets = PRESET_CONFIGS[medium];
-  const partsInfo = PART_INFO[medium];
+  const partsInfo = isEn && isCa ? PART_INFO_CA_EN : PART_INFO[medium];
 
   const savedState = useMemo(() => {
     try {
@@ -238,7 +276,7 @@ export const CustomQuestionPaperView: React.FC<CustomQuestionPaperViewProps> = (
   const [selectedLessonIds, setSelectedLessonIds] = useState<number[]>(
     Array.isArray(savedState?.selectedLessonIds) && savedState.selectedLessonIds.length > 0
       ? savedState.selectedLessonIds
-      : ALL_LESSON_IDS
+      : allLessonIds
   );
   const [counts, setCounts] = useState<MarkCounts>(
     savedState?.counts ?? presets[25].counts
@@ -251,7 +289,7 @@ export const CustomQuestionPaperView: React.FC<CustomQuestionPaperViewProps> = (
       const validIds = new Set(allQuestions.map((q) => q.id));
       return savedState.selectedIds.filter((id: string) => validIds.has(id));
     }
-    return generatePaperIds(allQuestions, ALL_LESSON_IDS, presets[25].counts);
+    return generatePaperIds(allQuestions, allLessonIds, presets[25].counts);
   });
 
   const [activeTab, setActiveTab] = useState<BuilderTab>('preview');
@@ -473,12 +511,17 @@ export const CustomQuestionPaperView: React.FC<CustomQuestionPaperViewProps> = (
         schoolName: schoolName.trim() || undefined,
         examTitle:
           examTitle.trim() ||
-          (isEn
-            ? '11th Standard Computer Science Question Paper'
-            : '11ஆம் வகுப்பு கணினி அறிவியல் வினாத்தாள்'),
+          (isCa
+            ? isEn
+              ? '11th Standard Computer Applications Question Paper'
+              : '11ஆம் வகுப்பு கணினி பயன்பாடுகள் வினாத்தாள்'
+            : isEn
+              ? '11th Standard Computer Science Question Paper'
+              : '11ஆம் வகுப்பு கணினி அறிவியல் வினாத்தாள்'),
         duration: duration.trim() || '—',
         groupedByPart: true,
         medium,
+        subject,
       },
       autoAction
     );
@@ -496,9 +539,13 @@ export const CustomQuestionPaperView: React.FC<CustomQuestionPaperViewProps> = (
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-1 flex-1 min-w-0">
             <div className="text-xs font-bold text-amber-300">
-              {isEn
-                ? 'Question Paper Builder for Teachers & Students · English Medium'
-                : 'ஆசிரியர்கள் & மாணவர்களுக்கான வினாத்தாள் வடிவமைப்பாளர்'}
+              {isCa
+                ? isEn
+                  ? '11th Computer Applications · Question Paper Builder · English Medium'
+                  : '11ஆம் வகுப்பு கணினி பயன்பாடுகள் · வினாத்தாள் வடிவமைப்பாளர் · தமிழ் வழி'
+                : isEn
+                  ? '11th Computer Science · Question Paper Builder · English Medium'
+                  : '11ஆம் வகுப்பு கணினி அறிவியல் · வினாத்தாள் வடிவமைப்பாளர் · தமிழ் வழி'}
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-balance">
               {isEn
@@ -512,36 +559,96 @@ export const CustomQuestionPaperView: React.FC<CustomQuestionPaperViewProps> = (
             </p>
           </div>
 
-          <div
-            className="inline-flex items-center gap-1 p-1 rounded-xl bg-white/15 backdrop-blur-sm border border-white/20 shrink-0"
-            role="group"
-            aria-label={isEn ? 'Paper Medium' : 'வினாத்தாள் மொழி வழி'}
-          >
-            <button
-              type="button"
-              onClick={() => onChangeMedium('ta')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap ${
-                medium === 'ta'
-                  ? 'bg-amber-400 text-slate-950 shadow-xs'
-                  : 'text-white/90 hover:bg-white/10'
-              }`}
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <div
+              className="inline-flex items-center gap-1 p-1 rounded-xl bg-white/15 backdrop-blur-sm border border-white/20"
+              role="group"
+              aria-label={isEn ? 'Paper Subject' : 'பாடப்பிரிவு'}
             >
-              தமிழ் வழி
-            </button>
-            <button
-              type="button"
-              onClick={() => onChangeMedium('en')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap ${
-                medium === 'en'
-                  ? 'bg-amber-400 text-slate-950 shadow-xs'
-                  : 'text-white/90 hover:bg-white/10'
-              }`}
+              <button
+                type="button"
+                onClick={() => onChangeSubject('cs')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap ${
+                  subject === 'cs'
+                    ? 'bg-cyan-400 text-slate-950 shadow-xs'
+                    : 'text-white/90 hover:bg-white/10'
+                }`}
+              >
+                {isEn ? 'Computer Science' : 'கணினி அறிவியல்'}
+              </button>
+              <button
+                type="button"
+                onClick={() => onChangeSubject('ca')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap ${
+                  subject === 'ca'
+                    ? 'bg-cyan-400 text-slate-950 shadow-xs'
+                    : 'text-white/90 hover:bg-white/10'
+                }`}
+              >
+                {isEn ? 'Computer App.' : 'கணினி பயன்பாடுகள்'}
+              </button>
+            </div>
+
+            <div
+              className="inline-flex items-center gap-1 p-1 rounded-xl bg-white/15 backdrop-blur-sm border border-white/20"
+              role="group"
+              aria-label={isEn ? 'Paper Medium' : 'வினாத்தாள் மொழி வழி'}
             >
-              English Medium
-            </button>
+              <button
+                type="button"
+                onClick={() => onChangeMedium('ta')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap ${
+                  medium === 'ta'
+                    ? 'bg-amber-400 text-slate-950 shadow-xs'
+                    : 'text-white/90 hover:bg-white/10'
+                }`}
+              >
+                தமிழ் வழி
+              </button>
+              <button
+                type="button"
+                onClick={() => onChangeMedium('en')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap ${
+                  medium === 'en'
+                    ? 'bg-amber-400 text-slate-950 shadow-xs'
+                    : 'text-white/90 hover:bg-white/10'
+                }`}
+              >
+                English Medium
+              </button>
+            </div>
           </div>
         </div>
       </section>
+
+      {allQuestions.length === 0 && (
+        <section className="rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <h2 className="text-sm sm:text-base font-extrabold text-amber-950 dark:text-amber-100">
+              Computer Applications (English Medium) questions are not yet available
+            </h2>
+            <p className="text-xs sm:text-sm text-amber-800 dark:text-amber-200">
+              Switch to Tamil Medium (தமிழ் வழி) to generate 11th Computer Applications question papers, or switch to Computer Science (English Medium).
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => onChangeMedium('ta')}
+              className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold whitespace-nowrap min-h-[38px]"
+            >
+              Switch to தமிழ் வழி (CA)
+            </button>
+            <button
+              type="button"
+              onClick={() => onChangeSubject('cs')}
+              className="px-4 py-2 rounded-xl bg-slate-900 dark:bg-violet-600 hover:opacity-90 text-white text-xs font-bold whitespace-nowrap min-h-[38px]"
+            >
+              Switch to Computer Science (EN)
+            </button>
+          </div>
+        </section>
+      )}
 
       {/* Preset Selection + Action Tabs */}
       <section className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-5">
@@ -761,13 +868,13 @@ export const CustomQuestionPaperView: React.FC<CustomQuestionPaperViewProps> = (
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-sm font-extrabold text-slate-900 dark:text-white">
               {isEn
-                ? `3. Select Chapters (${selectedLessonIds.length} / ${LESSONS_META.length})`
-                : `3. பாடங்களைத் தேர்ந்தெடுக்கவும் (${selectedLessonIds.length} / ${LESSONS_META.length})`}
+                ? `3. Select Chapters (${selectedLessonIds.length} / ${lessonsMeta.length})`
+                : `3. பாடங்களைத் தேர்ந்தெடுக்கவும் (${selectedLessonIds.length} / ${lessonsMeta.length})`}
             </h2>
             <div className="flex flex-wrap items-center gap-1.5">
               <button
                 type="button"
-                onClick={() => setSelectedLessonIds(ALL_LESSON_IDS)}
+                onClick={() => setSelectedLessonIds(allLessonIds)}
                 className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 whitespace-nowrap"
               >
                 {isEn ? 'All (1–18)' : 'அனைத்தும் (1–18)'}
@@ -784,13 +891,19 @@ export const CustomQuestionPaperView: React.FC<CustomQuestionPaperViewProps> = (
                 onClick={() => setSelectedLessonIds([9, 10, 11, 12, 13, 14, 15, 16, 17, 18])}
                 className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 whitespace-nowrap"
               >
-                {isEn ? 'Chapters 9–18 (C++ / OOP)' : 'பாடம் 9–18 (C++ / OOP)'}
+                {isCa
+                  ? isEn
+                    ? 'Chapters 9–18 (Web & JS)'
+                    : 'பாடம் 9–18 (வலை & JS)'
+                  : isEn
+                    ? 'Chapters 9–18 (C++ / OOP)'
+                    : 'பாடம் 9–18 (C++ / OOP)'}
               </button>
             </div>
           </div>
 
           <div className="flex flex-wrap gap-1.5">
-            {LESSONS_META.map((lesson) => {
+            {lessonsMeta.map((lesson) => {
               const active = selectedLessonSet.has(lesson.id);
               return (
                 <button
@@ -1000,9 +1113,13 @@ export const CustomQuestionPaperView: React.FC<CustomQuestionPaperViewProps> = (
                   </div>
                 )}
                 <div className="text-xs font-bold text-slate-500 dark:text-slate-400">
-                  {isEn
-                    ? '11th Standard · Computer Science (English Medium) · Samacheer Kalvi'
-                    : '11ஆம் வகுப்பு · கணினி அறிவியல் (தமிழ் வழி) · சமச்சீர் கல்வி'}
+                  {isCa
+                    ? isEn
+                      ? '11th Standard · Computer Applications (English Medium) · Samacheer Kalvi'
+                      : '11ஆம் வகுப்பு · கணினி பயன்பாடுகள் (தமிழ் வழி) · சமச்சீர் கல்வி'
+                    : isEn
+                      ? '11th Standard · Computer Science (English Medium) · Samacheer Kalvi'
+                      : '11ஆம் வகுப்பு · கணினி அறிவியல் (தமிழ் வழி) · சமச்சீர் கல்வி'}
                 </div>
                 <h2 className="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white pt-0.5">
                   {examTitle ||
@@ -1245,10 +1362,10 @@ export const CustomQuestionPaperView: React.FC<CustomQuestionPaperViewProps> = (
                 >
                   <option value="all">
                     {isEn
-                      ? `All Chapters (1–${LESSONS_META.length})`
-                      : `அனைத்து பாடங்களும் (1–${LESSONS_META.length})`}
+                      ? `All Chapters (1–${lessonsMeta.length})`
+                      : `அனைத்து பாடங்களும் (1–${lessonsMeta.length})`}
                   </option>
-                  {LESSONS_META.map((l) => (
+                  {lessonsMeta.map((l) => (
                     <option key={l.id} value={l.id}>
                       {isEn ? `Chapter ${l.id} – ${l.titleEn}` : `${l.numberLabel} – ${l.titleTa}`}
                     </option>
@@ -1269,16 +1386,16 @@ export const CustomQuestionPaperView: React.FC<CustomQuestionPaperViewProps> = (
                 >
                   <option value="all">{isEn ? 'All Marks' : 'அனைத்து மதிப்பெண்களும்'}</option>
                   <option value={1}>
-                    {isEn ? 'SECTION – A (1 Mark)' : 'பகுதி - அ (1 மதிப்பெண்)'}
+                    {isEn ? (isCa ? 'PART – I (1 Mark)' : 'SECTION – A (1 Mark)') : 'பகுதி - அ (1 மதிப்பெண்)'}
                   </option>
                   <option value={2}>
-                    {isEn ? 'SECTION – B (2 Marks)' : 'பகுதி - ஆ (2 மதிப்பெண்)'}
+                    {isEn ? (isCa ? 'PART – II (2 Marks)' : 'SECTION – B (2 Marks)') : 'பகுதி - ஆ (2 மதிப்பெண்)'}
                   </option>
                   <option value={3}>
-                    {isEn ? 'SECTION – C (3 Marks)' : 'பகுதி - இ (3 மதிப்பெண்)'}
+                    {isEn ? (isCa ? 'PART – III (3 Marks)' : 'SECTION – C (3 Marks)') : 'பகுதி - இ (3 மதிப்பெண்)'}
                   </option>
                   <option value={5}>
-                    {isEn ? 'SECTION – D (5 Marks)' : 'பகுதி - ஈ (5 மதிப்பெண்)'}
+                    {isEn ? (isCa ? 'PART – IV (5 Marks)' : 'SECTION – D (5 Marks)') : 'பகுதி - ஈ (5 மதிப்பெண்)'}
                   </option>
                 </select>
               </div>

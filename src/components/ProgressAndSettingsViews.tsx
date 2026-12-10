@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import {
   Award,
+  BookOpen,
   CheckCircle2,
   Eye,
   Languages,
@@ -10,12 +11,13 @@ import {
   Trash2,
   Type,
 } from 'lucide-react';
-import { LESSONS_META } from '../data/lessons';
-import { MarkCategory, Medium, MockTestResult, Question } from '../types/cs';
+import { LessonMeta, MarkCategory, Medium, MockTestResult, Question, Subject } from '../types/cs';
 
 interface ProgressViewProps {
   allQuestions: Question[];
+  lessonsMeta: LessonMeta[];
   medium: Medium;
+  subject: Subject;
   completedIds: Set<string>;
   bookmarkedIds: Set<string>;
   testHistory: MockTestResult[];
@@ -24,22 +26,33 @@ interface ProgressViewProps {
 
 export const ProgressView: React.FC<ProgressViewProps> = ({
   allQuestions,
+  lessonsMeta,
   medium,
+  subject,
   completedIds,
   bookmarkedIds,
   testHistory,
   onOpenLesson,
 }) => {
   const isEn = medium === 'en';
+  const isCa = subject === 'ca';
+  const activeQuestionIds = new Set(allQuestions.map((q) => q.id));
   const total = allQuestions.length;
   const done = allQuestions.filter((q) => completedIds.has(q.id)).length;
+  const activeBookmarkCount = [...bookmarkedIds].filter((id) => activeQuestionIds.has(id)).length;
   const overallPct = total > 0 ? Math.round((done / total) * 100) : 0;
 
   return (
     <div className="space-y-6">
       <section className="rounded-3xl bg-gradient-to-r from-[#1e1b4b] via-[#0f766e] to-[#059669] text-white px-6 py-7 shadow-md">
         <div className="text-xs font-bold text-amber-300 mb-1">
-          {isEn ? 'Learning Analytics · 2026–2027' : 'கற்றல் பகுப்பாய்வு · 2026–2027'}
+          {isCa
+            ? isEn
+              ? 'Computer Applications · Learning Analytics · 2026–2027'
+              : 'கணினி பயன்பாடுகள் · கற்றல் பகுப்பாய்வு · 2026–2027'
+            : isEn
+              ? 'Computer Science · Learning Analytics · 2026–2027'
+              : 'கணினி அறிவியல் · கற்றல் பகுப்பாய்வு · 2026–2027'}
         </div>
         <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
           {isEn ? 'My Progress' : 'எனது முன்னேற்றம் (My Progress)'}
@@ -72,7 +85,7 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
             {isEn ? 'Bookmarked Questions' : 'முக்கிய வினாக்கள் (Bookmarks)'}
           </div>
           <div className="text-3xl font-extrabold font-mono tabular-nums text-amber-600 dark:text-amber-400 mt-1">
-            {bookmarkedIds.size}
+            {activeBookmarkCount}
           </div>
           <div className="text-xs text-slate-500 dark:text-slate-400 mt-1">
             {isEn ? 'Saved for revision' : 'மீள்பார்வைக்காகச் சேமிக்கப்பட்டது'}
@@ -109,12 +122,19 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
               5: 'bg-pink-600',
             };
             const partNames: Record<MarkCategory, string> = isEn
-              ? {
-                  1: 'SECTION – A (1M)',
-                  2: 'SECTION – B (2M)',
-                  3: 'SECTION – C (3M)',
-                  5: 'SECTION – D (5M)',
-                }
+              ? isCa
+                ? {
+                    1: 'PART – I (1M)',
+                    2: 'PART – II (2M)',
+                    3: 'PART – III (3M)',
+                    5: 'PART – IV (5M)',
+                  }
+                : {
+                    1: 'SECTION – A (1M)',
+                    2: 'SECTION – B (2M)',
+                    3: 'SECTION – C (3M)',
+                    5: 'SECTION – D (5M)',
+                  }
               : {
                   1: 'பகுதி - அ (1 ம.)',
                   2: 'பகுதி - ஆ : குறு',
@@ -145,7 +165,7 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
           {isEn ? 'Chapter-wise Progress' : 'பாடம் வாரியான முன்னேற்றம்'}
         </h2>
         <div className="space-y-3">
-          {LESSONS_META.map((lesson) => {
+          {lessonsMeta.map((lesson) => {
             const qs = allQuestions.filter((q) => q.lessonId === lesson.id);
             const c = qs.filter((q) => completedIds.has(q.id)).length;
             const p = qs.length > 0 ? Math.round((c / qs.length) * 100) : 0;
@@ -257,6 +277,8 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
 interface SettingsViewProps {
   medium: Medium;
   onChangeMedium: (medium: Medium) => void;
+  subject: Subject;
+  onChangeSubject: (subject: Subject) => void;
   darkMode: boolean;
   onToggleDarkMode: () => void;
   defaultShowAnswer: boolean;
@@ -269,6 +291,8 @@ interface SettingsViewProps {
 export const SettingsView: React.FC<SettingsViewProps> = ({
   medium,
   onChangeMedium,
+  subject,
+  onChangeSubject,
   darkMode,
   onToggleDarkMode,
   defaultShowAnswer,
@@ -291,12 +315,53 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         </h1>
         <p className="text-sm sm:text-base text-indigo-100 mt-1">
           {isEn
-            ? 'Manage medium, theme, font size, and saved learning progress.'
-            : 'மொழி வழி, திரை நிறம், எழுத்து அளவு மற்றும் கற்றல் தரவுகளை நிர்வகிக்கவும்.'}
+            ? 'Manage subject, medium, theme, font size, and saved learning progress.'
+            : 'பாடப்பிரிவு, மொழி வழி, திரை நிறம், எழுத்து அளவு மற்றும் கற்றல் தரவுகளை நிர்வகிக்கவும்.'}
         </p>
       </section>
 
       <section className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800 shadow-xs">
+        {/* Subject Switcher */}
+        <div className="p-5 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <BookOpen className="w-5 h-5 text-violet-600 dark:text-violet-400 mt-0.5" />
+            <div>
+              <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
+                {isEn ? 'Subject Selection (11th Standard)' : 'பாடப்பிரிவு தேர்வு (11ஆம் வகுப்பு)'}
+              </h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                {isEn
+                  ? 'Switch between Computer Science and Computer Applications.'
+                  : 'கணினி அறிவியல் மற்றும் கணினி பயன்பாடுகள் பாடங்களுக்கு இடையே மாறவும்.'}
+              </p>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => onChangeSubject('cs')}
+              className={`px-4 py-2 rounded-xl text-xs font-bold border min-h-[40px] whitespace-nowrap shrink-0 ${
+                subject === 'cs'
+                  ? 'bg-violet-600 border-violet-600 text-white'
+                  : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'
+              }`}
+            >
+              {isEn ? 'Computer Science' : 'கணினி அறிவியல்'}
+            </button>
+            <button
+              type="button"
+              onClick={() => onChangeSubject('ca')}
+              className={`px-4 py-2 rounded-xl text-xs font-bold border min-h-[40px] whitespace-nowrap shrink-0 ${
+                subject === 'ca'
+                  ? 'bg-violet-600 border-violet-600 text-white'
+                  : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'
+              }`}
+            >
+              {isEn ? 'Computer Applications' : 'கணினி பயன்பாடுகள்'}
+            </button>
+          </div>
+        </div>
+
         {/* Medium Switcher */}
         <div className="p-5 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-start gap-3">
