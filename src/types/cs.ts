@@ -2,6 +2,8 @@ export type Medium = 'ta' | 'en';
 
 export type Subject = 'cs' | 'ca';
 
+export type StandardLevel = '11' | '12';
+
 export type MarkCategory = 1 | 2 | 3 | 5;
 
 export type QuestionSource = 'book_back' | 'additional' | 'model';
@@ -42,7 +44,17 @@ export type DiagramId =
   | 'vis_public'
   | 'ca_calc_sales'
   | 'ca_table_ch11_3m'
-  | 'ca_table_ch11_5m';
+  | 'ca_table_ch11_5m'
+  | 'cs12_l1_engine_flow'
+  | 'cs12_l3_legb_rule'
+  | 'cs12_l4_binary_search'
+  | 'cs12_l11_data_models'
+  | 'cs12_l11_relationships'
+  | 'cs12_l16_matplotlib_opts'
+  | 'cs12_l16_line_chart'
+  | 'cs12_l16_bar_chart'
+  | 'cs12_l16_pie_chart'
+  | 'cs12_l16_toolbar';
 
 export interface TableBlock {
   caption?: string;
@@ -70,6 +82,7 @@ export interface Question {
   question: string;
   questionCode?: string;
   questionDiagram?: DiagramId;
+  questionTables?: TableBlock[];
   questionAfter?: string;
   // For 1-mark questions (MCQ / Fill-in-the-blank / True-False)
   options?: {
@@ -121,9 +134,27 @@ export interface LessonMeta {
   topicsEn: string[];
 }
 
+export interface SyntaxReminder {
+  labelTa: string;
+  labelEn: string;
+  code: string;
+  noteTa?: string;
+  noteEn?: string;
+}
+
+export interface LessonQuickRevision {
+  lessonId: number;
+  keyConceptsTa: string[];
+  keyConceptsEn: string[];
+  syntaxReminders: SyntaxReminder[];
+  examTipsTa?: string;
+  examTipsEn?: string;
+}
+
 export interface MockTestResult {
   id: string;
   dateIso: string;
+  standard?: StandardLevel;
   medium?: Medium;
   subject?: Subject;
   lessonFilter: number | 'all';
@@ -136,7 +167,22 @@ export interface MockTestResult {
   percentage: number;
 }
 
+export interface DailyQuizEntry {
+  id: string;
+  dateKey: string; // YYYY-MM-DD
+  createdAtIso: string;
+  playerName: string;
+  standard: StandardLevel;
+  subject: Subject;
+  medium: Medium;
+  correctCount: number;
+  totalQuestions: number;
+  scorePct: number;
+  timeSeconds: number;
+}
+
 export interface PrintExamMeta {
+  standard?: StandardLevel;
   medium?: Medium;
   subject?: Subject;
   schoolName?: string;

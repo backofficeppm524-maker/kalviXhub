@@ -14,7 +14,7 @@ import {
   Settings,
   X,
 } from 'lucide-react';
-import { Medium, NavRoute, Subject } from '../types/cs';
+import { Medium, NavRoute, StandardLevel, Subject } from '../types/cs';
 
 interface SidebarProps {
   activeRoute: NavRoute;
@@ -24,6 +24,9 @@ interface SidebarProps {
   bookmarkCount: number;
   completedCount: number;
   totalQuestions: number;
+  lessonCount: number;
+  standard: StandardLevel;
+  onChangeStandard: (standard: StandardLevel) => void;
   medium: Medium;
   onChangeMedium: (medium: Medium) => void;
   subject: Subject;
@@ -35,16 +38,18 @@ const MENU_ITEMS: {
   labelTa: string;
   labelEn: string;
   labelEnCa?: string;
+  labelEnCs12?: string;
   icon: React.ComponentType<{ className?: string }>;
   accent?: string;
 }[] = [
   { route: 'dashboard', labelTa: 'முகப்பு', labelEn: 'Dashboard', icon: Home },
-  { route: 'lessons', labelTa: 'பாடங்கள் 1–18', labelEn: 'Lessons 1–18', icon: BookOpen },
+  { route: 'lessons', labelTa: 'பாடங்கள்', labelEn: 'Lessons', icon: BookOpen },
   {
     route: 'marks_1',
     labelTa: 'பகுதி - அ (1 மதிப்பெண்)',
     labelEn: 'SECTION – A (1 Mark)',
     labelEnCa: 'PART – I (1 Mark)',
+    labelEnCs12: 'PART – I (1 Mark)',
     icon: CheckSquare,
     accent: 'text-violet-600 dark:text-violet-400',
   },
@@ -53,6 +58,7 @@ const MENU_ITEMS: {
     labelTa: 'பகுதி - ஆ : குறு வினாக்கள்',
     labelEn: 'SECTION – B : Very Short Answers',
     labelEnCa: 'PART – II : Very Short Answers',
+    labelEnCs12: 'PART – II : Answer the following (2M)',
     icon: FileText,
     accent: 'text-blue-600 dark:text-blue-400',
   },
@@ -61,6 +67,7 @@ const MENU_ITEMS: {
     labelTa: 'பகுதி - இ : சிறு வினாக்கள்',
     labelEn: 'SECTION – C : Short Answers',
     labelEnCa: 'PART – III : Short Answers',
+    labelEnCs12: 'PART – III : Answer the following (3M)',
     icon: Layers,
     accent: 'text-emerald-600 dark:text-emerald-400',
   },
@@ -69,6 +76,7 @@ const MENU_ITEMS: {
     labelTa: 'பகுதி - ஈ : நெடு வினாக்கள்',
     labelEn: 'SECTION – D : Explain in detail',
     labelEnCa: 'PART – IV : Explain in detail',
+    labelEnCs12: 'PART – IV : Answer the following (5M)',
     icon: ListChecks,
     accent: 'text-pink-600 dark:text-pink-400',
   },
@@ -100,6 +108,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
   bookmarkCount,
   completedCount,
   totalQuestions,
+  lessonCount,
+  standard,
+  onChangeStandard,
   medium,
   onChangeMedium,
   subject,
@@ -107,6 +118,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
 }) => {
   const isEn = medium === 'en';
   const isCa = subject === 'ca';
+  const stdLabel =
+    standard === '12'
+      ? isEn
+        ? '12th Standard · English Medium'
+        : '12ஆம் வகுப்பு · தமிழ் வழி'
+      : isEn
+        ? '11th Standard · English Medium'
+        : '11ஆம் வகுப்பு · தமிழ் வழி';
   const effectiveRoute = activeRoute === 'lesson_detail' ? 'lessons' : activeRoute;
   const progressPct = totalQuestions > 0 ? Math.round((completedCount / totalQuestions) * 100) : 0;
 
@@ -133,7 +152,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               KalviX Hub
             </div>
             <div className="text-[11px] font-bold text-violet-700 dark:text-violet-400">
-              {isEn ? '11th Standard · English Medium' : '11ஆம் வகுப்பு · தமிழ் வழி'}
+              {stdLabel}
             </div>
             <div className="text-xs font-semibold text-slate-600 dark:text-slate-300">
               {isCa
@@ -156,8 +175,37 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </button>
       </div>
 
-      {/* Subject & Medium Switchers */}
+      {/* Class, Subject & Medium Switchers */}
       <div className="px-3 py-2.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/60 space-y-2">
+        <div
+          className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-200/75 dark:bg-slate-800"
+          role="group"
+          aria-label={isEn ? 'Select class' : 'வகுப்பு தேர்வு'}
+        >
+          <button
+            type="button"
+            onClick={() => onChangeStandard('11')}
+            className={`px-2 py-1.5 rounded-lg text-[11px] font-bold transition-colors whitespace-nowrap ${
+              standard === '11'
+                ? 'bg-white dark:bg-slate-900 text-violet-700 dark:text-violet-300 shadow-xs'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+            }`}
+          >
+            {isEn ? '11th Standard' : '11ஆம் வகுப்பு'}
+          </button>
+          <button
+            type="button"
+            onClick={() => onChangeStandard('12')}
+            className={`px-2 py-1.5 rounded-lg text-[11px] font-bold transition-colors whitespace-nowrap ${
+              standard === '12'
+                ? 'bg-white dark:bg-slate-900 text-violet-700 dark:text-violet-300 shadow-xs'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+            }`}
+          >
+            {isEn ? '12th Standard' : '12ஆம் வகுப்பு'}
+          </button>
+        </div>
+
         <div
           className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-200/75 dark:bg-slate-800"
           role="group"
@@ -247,7 +295,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   }`}
                 />
                 <span className="leading-snug">
-                  {isEn ? (isCa && item.labelEnCa ? item.labelEnCa : item.labelEn) : item.labelTa}
+                  {item.route === 'lessons'
+                    ? isEn
+                      ? `Lessons 1–${lessonCount}`
+                      : `பாடங்கள் 1–${lessonCount}`
+                    : isEn
+                      ? isCa && item.labelEnCa
+                        ? item.labelEnCa
+                        : standard === '12' && !isCa && item.labelEnCs12
+                          ? item.labelEnCs12
+                          : item.labelEn
+                      : item.labelTa}
                 </span>
               </span>
               {item.route === 'bookmarks' && bookmarkCount > 0 && (

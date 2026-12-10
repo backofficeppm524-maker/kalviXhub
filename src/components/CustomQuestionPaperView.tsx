@@ -14,15 +14,25 @@ import {
   Shuffle,
   Trash2,
 } from 'lucide-react';
-import { LessonMeta, MarkCategory, Medium, PrintExamMeta, Question, Subject } from '../types/cs';
+import {
+  LessonMeta,
+  MarkCategory,
+  Medium,
+  PrintExamMeta,
+  Question,
+  StandardLevel,
+  Subject,
+} from '../types/cs';
 import { DiagramRenderer } from './DiagramRenderer';
 import { PrintModalAction } from './PrintPreviewModal';
 
 interface CustomQuestionPaperViewProps {
   allQuestions: Question[];
   lessonsMeta: LessonMeta[];
+  standard: StandardLevel;
   medium: Medium;
   subject: Subject;
+  onChangeStandard: (standard: StandardLevel) => void;
   onChangeMedium: (medium: Medium) => void;
   onChangeSubject: (subject: Subject) => void;
   onPrintRequest: (
@@ -160,6 +170,32 @@ const PART_INFO_CA_EN: Record<
   },
 };
 
+const PART_INFO_CS12_EN: Record<
+  MarkCategory,
+  { label: string; shortLabel: string; accentClass: string }
+> = {
+  1: {
+    label: 'PART – I : Choose the best answer',
+    shortLabel: 'PART – I (1M)',
+    accentClass: 'text-violet-700 dark:text-violet-300',
+  },
+  2: {
+    label: 'PART – II : Answer the following questions',
+    shortLabel: 'PART – II (2M)',
+    accentClass: 'text-blue-700 dark:text-blue-300',
+  },
+  3: {
+    label: 'PART – III : Answer the following questions',
+    shortLabel: 'PART – III (3M)',
+    accentClass: 'text-emerald-700 dark:text-emerald-300',
+  },
+  5: {
+    label: 'PART – IV : Answer the following questions',
+    shortLabel: 'PART – IV (5M)',
+    accentClass: 'text-pink-700 dark:text-pink-300',
+  },
+};
+
 function shuffleArray<T>(items: T[]): T[] {
   const arr = [...items];
   for (let i = arr.length - 1; i > 0; i--) {
@@ -235,25 +271,35 @@ function buildCountsForTotalMarks(
 export const CustomQuestionPaperView: React.FC<CustomQuestionPaperViewProps> = ({
   allQuestions,
   lessonsMeta,
+  standard,
   medium,
   subject,
+  onChangeStandard,
   onChangeMedium,
   onChangeSubject,
   onPrintRequest,
 }) => {
   const isEn = medium === 'en';
   const isCa = subject === 'ca';
+  const stdEn = standard === '12' ? '12th Standard' : '11th Standard';
+  const stdShortEn = standard === '12' ? '12th' : '11th';
+  const stdTa = standard === '12' ? '12ஆம் வகுப்பு' : '11ஆம் வகுப்பு';
   const allLessonIds = useMemo(() => lessonsMeta.map((l) => l.id), [lessonsMeta]);
   const storageKey =
     subject === 'ca'
       ? isEn
-        ? 'tn11ca_en_custom_paper_v1'
-        : 'tn11ca_tm_custom_paper_v1'
+        ? `tn${standard}ca_en_custom_paper_v1`
+        : `tn${standard}ca_tm_custom_paper_v1`
       : isEn
-        ? 'tn11cs_en_custom_paper_v1'
-        : 'tn11cs_tm_custom_paper_v1';
+        ? `tn${standard}cs_en_custom_paper_v1`
+        : `tn${standard}cs_tm_custom_paper_v1`;
   const presets = PRESET_CONFIGS[medium];
-  const partsInfo = isEn && isCa ? PART_INFO_CA_EN : PART_INFO[medium];
+  const partsInfo =
+    isEn && isCa
+      ? PART_INFO_CA_EN
+      : isEn && standard === '12'
+        ? PART_INFO_CS12_EN
+        : PART_INFO[medium];
 
   const savedState = useMemo(() => {
     try {
@@ -273,11 +319,14 @@ export const CustomQuestionPaperView: React.FC<CustomQuestionPaperViewProps> = (
   const [duration, setDuration] = useState<string>(
     savedState?.duration ?? presets[25].duration
   );
-  const [selectedLessonIds, setSelectedLessonIds] = useState<number[]>(
-    Array.isArray(savedState?.selectedLessonIds) && savedState.selectedLessonIds.length > 0
-      ? savedState.selectedLessonIds
-      : allLessonIds
-  );
+  const [selectedLessonIds, setSelectedLessonIds] = useState<number[]>(() => {
+    const validLessonSet = new Set(allLessonIds);
+    if (Array.isArray(savedState?.selectedLessonIds)) {
+      const filtered = savedState.selectedLessonIds.filter((id: number) => validLessonSet.has(id));
+      if (filtered.length > 0) return filtered;
+    }
+    return allLessonIds;
+  });
   const [counts, setCounts] = useState<MarkCounts>(
     savedState?.counts ?? presets[25].counts
   );
@@ -513,13 +562,14 @@ export const CustomQuestionPaperView: React.FC<CustomQuestionPaperViewProps> = (
           examTitle.trim() ||
           (isCa
             ? isEn
-              ? '11th Standard Computer Applications Question Paper'
-              : '11ஆம் வகுப்பு கணினி பயன்பாடுகள் வினாத்தாள்'
+              ? `${stdEn} Computer Applications Question Paper`
+              : `${stdTa} கணினி பயன்பாடுகள் வினாத்தாள்`
             : isEn
-              ? '11th Standard Computer Science Question Paper'
-              : '11ஆம் வகுப்பு கணினி அறிவியல் வினாத்தாள்'),
+              ? `${stdEn} Computer Science Question Paper`
+              : `${stdTa} கணினி அறிவியல் வினாத்தாள்`),
         duration: duration.trim() || '—',
         groupedByPart: true,
+        standard,
         medium,
         subject,
       },
@@ -541,11 +591,11 @@ export const CustomQuestionPaperView: React.FC<CustomQuestionPaperViewProps> = (
             <div className="text-xs font-bold text-amber-300">
               {isCa
                 ? isEn
-                  ? '11th Computer Applications · Question Paper Builder · English Medium'
-                  : '11ஆம் வகுப்பு கணினி பயன்பாடுகள் · வினாத்தாள் வடிவமைப்பாளர் · தமிழ் வழி'
+                  ? `${stdShortEn} Computer Applications · Question Paper Builder · English Medium`
+                  : `${stdTa} கணினி பயன்பாடுகள் · வினாத்தாள் வடிவமைப்பாளர் · தமிழ் வழி`
                 : isEn
-                  ? '11th Computer Science · Question Paper Builder · English Medium'
-                  : '11ஆம் வகுப்பு கணினி அறிவியல் · வினாத்தாள் வடிவமைப்பாளர் · தமிழ் வழி'}
+                  ? `${stdShortEn} Computer Science · Question Paper Builder · English Medium`
+                  : `${stdTa} கணினி அறிவியல் · வினாத்தாள் வடிவமைப்பாளர் · தமிழ் வழி`}
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-balance">
               {isEn
@@ -560,6 +610,35 @@ export const CustomQuestionPaperView: React.FC<CustomQuestionPaperViewProps> = (
           </div>
 
           <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <div
+              className="inline-flex items-center gap-1 p-1 rounded-xl bg-white/15 backdrop-blur-sm border border-white/20"
+              role="group"
+              aria-label={isEn ? 'Class Standard' : 'வகுப்பு'}
+            >
+              <button
+                type="button"
+                onClick={() => onChangeStandard('11')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap ${
+                  standard === '11'
+                    ? 'bg-emerald-400 text-slate-950 shadow-xs'
+                    : 'text-white/90 hover:bg-white/10'
+                }`}
+              >
+                {isEn ? '11th Std' : '11ஆம் வகுப்பு'}
+              </button>
+              <button
+                type="button"
+                onClick={() => onChangeStandard('12')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap ${
+                  standard === '12'
+                    ? 'bg-emerald-400 text-slate-950 shadow-xs'
+                    : 'text-white/90 hover:bg-white/10'
+                }`}
+              >
+                {isEn ? '12th Std' : '12ஆம் வகுப்பு'}
+              </button>
+            </div>
+
             <div
               className="inline-flex items-center gap-1 p-1 rounded-xl bg-white/15 backdrop-blur-sm border border-white/20"
               role="group"
@@ -625,27 +704,52 @@ export const CustomQuestionPaperView: React.FC<CustomQuestionPaperViewProps> = (
         <section className="rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <h2 className="text-sm sm:text-base font-extrabold text-amber-950 dark:text-amber-100">
-              Computer Applications (English Medium) questions are not yet available
+              {isEn
+                ? `${stdEn} ${isCa ? 'Computer Applications' : 'Computer Science'} (English Medium) questions are not yet available`
+                : `${stdTa} ${isCa ? 'கணினி பயன்பாடுகள்' : 'கணினி அறிவியல்'} (தமிழ் வழி) வினாக்கள் இன்னும் சேர்க்கப்படவில்லை`}
             </h2>
             <p className="text-xs sm:text-sm text-amber-800 dark:text-amber-200">
-              Switch to Tamil Medium (தமிழ் வழி) to generate 11th Computer Applications question papers, or switch to Computer Science (English Medium).
+              {standard === '12'
+                ? isEn
+                  ? '12th Standard Computer Science (English & Tamil Medium) question paper builder is ready, or you can switch back to 11th Standard.'
+                  : '12ஆம் வகுப்பு கணினி அறிவியல் (தமிழ் மற்றும் ஆங்கில வழி) வினாத்தாள் உருவாக்கி தயாராக உள்ளது, அல்லது 11ஆம் வகுப்பிற்கு மாறலாம்.'
+                : 'Switch to Tamil Medium or Computer Science to generate question papers.'}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {standard === '12' && (
+              <button
+                type="button"
+                onClick={() => {
+                  onChangeSubject('cs');
+                  onChangeMedium('en');
+                }}
+                className="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-bold whitespace-nowrap min-h-[38px]"
+              >
+                12th CS (English Medium)
+              </button>
+            )}
             <button
               type="button"
-              onClick={() => onChangeMedium('ta')}
+              onClick={() => {
+                onChangeSubject('cs');
+                onChangeMedium('ta');
+              }}
               className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold whitespace-nowrap min-h-[38px]"
             >
-              Switch to தமிழ் வழி (CA)
+              {standard === '12'
+                ? '12th கணினி அறிவியல் (தமிழ் வழி)'
+                : '11th கணினி அறிவியல் (தமிழ் வழி)'}
             </button>
-            <button
-              type="button"
-              onClick={() => onChangeSubject('cs')}
-              className="px-4 py-2 rounded-xl bg-slate-900 dark:bg-violet-600 hover:opacity-90 text-white text-xs font-bold whitespace-nowrap min-h-[38px]"
-            >
-              Switch to Computer Science (EN)
-            </button>
+            {standard === '12' && (
+              <button
+                type="button"
+                onClick={() => onChangeStandard('11')}
+                className="px-4 py-2 rounded-xl bg-slate-900 dark:bg-violet-600 hover:opacity-90 text-white text-xs font-bold whitespace-nowrap min-h-[38px]"
+              >
+                {isEn ? 'Switch to 11th Standard' : '11ஆம் வகுப்பிற்கு மாறு'}
+              </button>
+            )}
           </div>
         </section>
       )}
@@ -863,7 +967,7 @@ export const CustomQuestionPaperView: React.FC<CustomQuestionPaperViewProps> = (
           </div>
         </div>
 
-        {/* Lesson Scope Multi-Selector (Lessons 1-18) */}
+        {/* Lesson Scope Multi-Selector */}
         <div className="space-y-2.5 pt-2 border-t border-slate-100 dark:border-slate-800">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-sm font-extrabold text-slate-900 dark:text-white">
@@ -877,27 +981,31 @@ export const CustomQuestionPaperView: React.FC<CustomQuestionPaperViewProps> = (
                 onClick={() => setSelectedLessonIds(allLessonIds)}
                 className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 whitespace-nowrap"
               >
-                {isEn ? 'All (1–18)' : 'அனைத்தும் (1–18)'}
+                {isEn ? `All (1–${lessonsMeta.length})` : `அனைத்தும் (1–${lessonsMeta.length})`}
               </button>
               <button
                 type="button"
-                onClick={() => setSelectedLessonIds([1, 2, 3, 4, 5, 6, 7, 8])}
+                onClick={() => setSelectedLessonIds(allLessonIds.filter((id) => id <= 8))}
                 className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 whitespace-nowrap"
               >
                 {isEn ? 'Chapters 1–8' : 'பாடம் 1–8'}
               </button>
               <button
                 type="button"
-                onClick={() => setSelectedLessonIds([9, 10, 11, 12, 13, 14, 15, 16, 17, 18])}
+                onClick={() => setSelectedLessonIds(allLessonIds.filter((id) => id >= 9))}
                 className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 whitespace-nowrap"
               >
-                {isCa
+                {standard === '12'
                   ? isEn
-                    ? 'Chapters 9–18 (Web & JS)'
-                    : 'பாடம் 9–18 (வலை & JS)'
-                  : isEn
-                    ? 'Chapters 9–18 (C++ / OOP)'
-                    : 'பாடம் 9–18 (C++ / OOP)'}
+                    ? `Chapters 9–${lessonsMeta.length} (Python & SQL)`
+                    : `பாடம் 9–${lessonsMeta.length} (பைத்தான் & SQL)`
+                  : isCa
+                    ? isEn
+                      ? `Chapters 9–${lessonsMeta.length} (Web & JS)`
+                      : `பாடம் 9–${lessonsMeta.length} (வலை & JS)`
+                    : isEn
+                      ? `Chapters 9–${lessonsMeta.length} (C++ / OOP)`
+                      : `பாடம் 9–${lessonsMeta.length} (C++ / OOP)`}
               </button>
             </div>
           </div>
@@ -1115,11 +1223,11 @@ export const CustomQuestionPaperView: React.FC<CustomQuestionPaperViewProps> = (
                 <div className="text-xs font-bold text-slate-500 dark:text-slate-400">
                   {isCa
                     ? isEn
-                      ? '11th Standard · Computer Applications (English Medium) · Samacheer Kalvi'
-                      : '11ஆம் வகுப்பு · கணினி பயன்பாடுகள் (தமிழ் வழி) · சமச்சீர் கல்வி'
+                      ? `${stdEn} · Computer Applications (English Medium) · Samacheer Kalvi`
+                      : `${stdTa} · கணினி பயன்பாடுகள் (தமிழ் வழி) · சமச்சீர் கல்வி`
                     : isEn
-                      ? '11th Standard · Computer Science (English Medium) · Samacheer Kalvi'
-                      : '11ஆம் வகுப்பு · கணினி அறிவியல் (தமிழ் வழி) · சமச்சீர் கல்வி'}
+                      ? `${stdEn} · Computer Science (English Medium) · Samacheer Kalvi`
+                      : `${stdTa} · கணினி அறிவியல் (தமிழ் வழி) · சமச்சீர் கல்வி`}
                 </div>
                 <h2 className="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white pt-0.5">
                   {examTitle ||
@@ -1207,6 +1315,42 @@ export const CustomQuestionPaperView: React.FC<CustomQuestionPaperViewProps> = (
                             {q.questionDiagram && (
                               <DiagramRenderer diagramId={q.questionDiagram} medium={medium} />
                             )}
+
+                            {q.questionTables?.map((tbl, tIdx) => (
+                              <div
+                                key={tIdx}
+                                className="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-700"
+                              >
+                                <table className="w-full text-left text-xs border-collapse">
+                                  <thead className="bg-slate-100 dark:bg-slate-900/60">
+                                    <tr>
+                                      {tbl.headers.map((h, hi) => (
+                                        <th
+                                          key={hi}
+                                          className="px-3 py-1.5 border-b border-slate-200 dark:border-slate-700 font-bold"
+                                        >
+                                          {h}
+                                        </th>
+                                      ))}
+                                    </tr>
+                                  </thead>
+                                  <tbody>
+                                    {tbl.rows.map((row, ri) => (
+                                      <tr
+                                        key={ri}
+                                        className="border-b last:border-b-0 border-slate-200 dark:border-slate-700"
+                                      >
+                                        {row.map((cell, ci) => (
+                                          <td key={ci} className="px-3 py-1.5 whitespace-pre-line align-top">
+                                            {cell}
+                                          </td>
+                                        ))}
+                                      </tr>
+                                    ))}
+                                  </tbody>
+                                </table>
+                              </div>
+                            ))}
 
                             {q.questionAfter && (
                               <div className="text-sm font-bold text-slate-900 dark:text-white whitespace-pre-line">
@@ -1386,16 +1530,16 @@ export const CustomQuestionPaperView: React.FC<CustomQuestionPaperViewProps> = (
                 >
                   <option value="all">{isEn ? 'All Marks' : 'அனைத்து மதிப்பெண்களும்'}</option>
                   <option value={1}>
-                    {isEn ? (isCa ? 'PART – I (1 Mark)' : 'SECTION – A (1 Mark)') : 'பகுதி - அ (1 மதிப்பெண்)'}
+                    {isEn ? (isCa || standard === '12' ? 'PART – I (1 Mark)' : 'SECTION – A (1 Mark)') : 'பகுதி - அ (1 மதிப்பெண்)'}
                   </option>
                   <option value={2}>
-                    {isEn ? (isCa ? 'PART – II (2 Marks)' : 'SECTION – B (2 Marks)') : 'பகுதி - ஆ (2 மதிப்பெண்)'}
+                    {isEn ? (isCa || standard === '12' ? 'PART – II (2 Marks)' : 'SECTION – B (2 Marks)') : 'பகுதி - ஆ (2 மதிப்பெண்)'}
                   </option>
                   <option value={3}>
-                    {isEn ? (isCa ? 'PART – III (3 Marks)' : 'SECTION – C (3 Marks)') : 'பகுதி - இ (3 மதிப்பெண்)'}
+                    {isEn ? (isCa || standard === '12' ? 'PART – III (3 Marks)' : 'SECTION – C (3 Marks)') : 'பகுதி - இ (3 மதிப்பெண்)'}
                   </option>
                   <option value={5}>
-                    {isEn ? (isCa ? 'PART – IV (5 Marks)' : 'SECTION – D (5 Marks)') : 'பகுதி - ஈ (5 மதிப்பெண்)'}
+                    {isEn ? (isCa || standard === '12' ? 'PART – IV (5 Marks)' : 'SECTION – D (5 Marks)') : 'பகுதி - ஈ (5 மதிப்பெண்)'}
                   </option>
                 </select>
               </div>

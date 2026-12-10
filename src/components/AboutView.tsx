@@ -46,8 +46,8 @@ export const AboutView: React.FC<AboutViewProps> = ({ medium }) => {
       <section className="rounded-3xl bg-gradient-to-r from-[#1e1b4b] via-[#312e81] to-[#4c1d95] text-white px-6 py-7 shadow-md">
         <div className="text-xs font-bold text-amber-300 mb-1">
           {isEn
-            ? 'KalviX Hub · Tamil Nadu State Board (11th Standard)'
-            : 'KalviX Hub · தமிழ்நாடு மாநிலப் பாடத்திட்டம் (11ஆம் வகுப்பு)'}
+            ? 'KalviX Hub · Tamil Nadu State Board (11th & 12th Standard)'
+            : 'KalviX Hub · தமிழ்நாடு மாநிலப் பாடத்திட்டம் (11 & 12ஆம் வகுப்பு)'}
         </div>
         <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
           {isEn ? 'About' : 'செயலி பற்றி (About)'}

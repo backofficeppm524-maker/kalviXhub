@@ -5,6 +5,7 @@ import {
   Medium,
   PrintExamMeta,
   Question,
+  StandardLevel,
   Subject,
   TableBlock,
 } from '../types/cs';
@@ -31,6 +32,13 @@ const PART_PRINT_TITLES_CA_EN: Record<MarkCategory, string> = {
   5: 'PART – IV : Explain in detail',
 };
 
+const PART_PRINT_TITLES_CS12_EN: Record<MarkCategory, string> = {
+  1: 'PART – I : Choose the best answer',
+  2: 'PART – II : Answer the following questions',
+  3: 'PART – III : Answer the following questions',
+  5: 'PART – IV : Answer the following questions',
+};
+
 export interface PaperExportPayload {
   title: string;
   questions: Question[];
@@ -38,13 +46,18 @@ export interface PaperExportPayload {
   examMeta?: PrintExamMeta;
 }
 
-function sanitizeFilename(raw: string, subject: Subject = 'cs'): string {
+function sanitizeFilename(
+  raw: string,
+  subject: Subject = 'cs',
+  standard: StandardLevel = '11'
+): string {
   const cleaned = raw
     .replace(/[\\/:*?"<>|]/g, ' ')
     .replace(/\s+/g, '_')
     .replace(/^_+|_+$/g, '')
     .slice(0, 64);
-  return cleaned || (subject === 'ca' ? '11th_CA_Question_Paper' : '11th_CS_Question_Paper');
+  const stdPrefix = standard === '12' ? '12th' : '11th';
+  return cleaned || (subject === 'ca' ? `${stdPrefix}_CA_Question_Paper` : `${stdPrefix}_CS_Question_Paper`);
 }
 
 function triggerBlobDownload(blob: Blob, filename: string): void {
@@ -160,6 +173,9 @@ export async function exportQuestionPaperPdf(
   const { title, questions, withAnswers, examMeta } = payload;
   const medium: Medium = examMeta?.medium ?? 'ta';
   const subject: Subject = examMeta?.subject ?? 'cs';
+  const standard: StandardLevel = examMeta?.standard ?? '11';
+  const stdEn = standard === '12' ? '12th Standard' : '11th Standard';
+  const stdTa = standard === '12' ? '12ஆம் வகுப்பு' : '11ஆம் வகுப்பு';
   const isEn = medium === 'en';
   const isCa = subject === 'ca';
 
@@ -386,11 +402,11 @@ export async function exportQuestionPaperPdf(
     drawWrappedLines(
       isCa
         ? isEn
-          ? '11th Standard · Computer Applications · English Medium (Samacheer Kalvi 2026–2027)'
-          : '11ஆம் வகுப்பு · கணினி பயன்பாடுகள் · தமிழ் வழி (சமச்சீர் கல்வி 2026–2027)'
+          ? `${stdEn} · Computer Applications · English Medium (Samacheer Kalvi 2026–2027)`
+          : `${stdTa} · கணினி பயன்பாடுகள் · தமிழ் வழி (சமச்சீர் கல்வி 2026–2027)`
         : isEn
-          ? '11th Standard · Computer Science · English Medium (Samacheer Kalvi 2026–2027)'
-          : '11ஆம் வகுப்பு · கணினி அறிவியல் · தமிழ் வழி (சமச்சீர் கல்வி 2026–2027)',
+          ? `${stdEn} · Computer Science · English Medium (Samacheer Kalvi 2026–2027)`
+          : `${stdTa} · கணினி அறிவியல் · தமிழ் வழி (சமச்சீர் கல்வி 2026–2027)`,
       grouped ? PAGE_W / 2 : MARGIN_X,
       CONTENT_W,
       `700 18px ${FONT_TEXT}`,
@@ -484,6 +500,12 @@ export async function exportQuestionPaperPdf(
 
       if (q.questionDiagram) {
         await drawDiagram(q.questionDiagram, MARGIN_X + 16, CONTENT_W - 16);
+      }
+
+      if (q.questionTables) {
+        for (const tbl of q.questionTables) {
+          drawTable(tbl, MARGIN_X + 16, CONTENT_W - 16);
+        }
       }
 
       if (q.questionAfter) {
@@ -625,7 +647,11 @@ export async function exportQuestionPaperPdf(
         ctx.fillStyle = '#0f172a';
         ctx.textAlign = 'left';
         ctx.fillText(
-          isEn && isCa ? PART_PRINT_TITLES_CA_EN[mark] : PART_PRINT_TITLES[medium][mark],
+          isEn && isCa
+            ? PART_PRINT_TITLES_CA_EN[mark]
+            : isEn && standard === '12'
+              ? PART_PRINT_TITLES_CS12_EN[mark]
+              : PART_PRINT_TITLES[medium][mark],
           MARGIN_X,
           y
         );
@@ -681,7 +707,7 @@ export async function exportQuestionPaperPdf(
       pdf.addImage(imgData, 'JPEG', 0, 0, 210, 297);
     });
 
-    const baseName = sanitizeFilename(examMeta?.examTitle || title, subject);
+    const baseName = sanitizeFilename(examMeta?.examTitle || title, subject, standard);
     const suffix = withAnswers ? '_With_Answers' : '_Question_Paper';
     const filename = `${baseName}${suffix}.pdf`;
     const blob = pdf.output('blob');
@@ -704,6 +730,9 @@ function buildStandaloneMarkup(payload: PaperExportPayload, forWord: boolean): s
   const { title, questions, withAnswers, examMeta } = payload;
   const medium: Medium = examMeta?.medium ?? 'ta';
   const subject: Subject = examMeta?.subject ?? 'cs';
+  const standard: StandardLevel = examMeta?.standard ?? '11';
+  const stdEn = standard === '12' ? '12th Standard' : '11th Standard';
+  const stdTa = standard === '12' ? '12ஆம் வகுப்பு' : '11ஆம் வகுப்பு';
   const isEn = medium === 'en';
   const isCa = subject === 'ca';
   const totalMarks = questions.reduce((sum, q) => sum + q.marks, 0);
@@ -750,6 +779,9 @@ function buildStandaloneMarkup(payload: PaperExportPayload, forWord: boolean): s
     }
     if (q.questionDiagram && !forWord) {
       parts.push(renderDiagramHtml(q.questionDiagram));
+    }
+    if (q.questionTables) {
+      q.questionTables.forEach((tbl) => parts.push(renderTableHtml(tbl)));
     }
     if (q.questionAfter) {
       parts.push(`<div class="q-after">${escapeHtml(q.questionAfter).replace(/\n/g, '<br/>')}</div>`);
@@ -816,7 +848,13 @@ function buildStandaloneMarkup(payload: PaperExportPayload, forWord: boolean): s
       const partTotal = partQs.length * mark;
       bodyContent += `
         <div class="part-header">
-          <span>${escapeHtml(isEn && isCa ? PART_PRINT_TITLES_CA_EN[mark] : PART_PRINT_TITLES[medium][mark])}</span>
+          <span>${escapeHtml(
+            isEn && isCa
+              ? PART_PRINT_TITLES_CA_EN[mark]
+              : isEn && standard === '12'
+                ? PART_PRINT_TITLES_CS12_EN[mark]
+                : PART_PRINT_TITLES[medium][mark]
+          )}</span>
           <span>(${partQs.length} × ${mark} = ${partTotal} ${isEn ? 'Marks' : 'மதிப்பெண்கள்'})</span>
         </div>
       `;
@@ -868,11 +906,11 @@ ${forWord ? '' : `<div class="toolbar"><button class="btn" onclick="window.print
   <div class="sub">${
     isCa
       ? isEn
-        ? '11th Standard · Computer Applications · English Medium (Samacheer Kalvi 2026–2027)'
-        : '11ஆம் வகுப்பு · கணினி பயன்பாடுகள் · தமிழ் வழி (சமச்சீர் கல்வி 2026–2027)'
+        ? `${stdEn} · Computer Applications · English Medium (Samacheer Kalvi 2026–2027)`
+        : `${stdTa} · கணினி பயன்பாடுகள் · தமிழ் வழி (சமச்சீர் கல்வி 2026–2027)`
       : isEn
-        ? '11th Standard · Computer Science · English Medium (Samacheer Kalvi 2026–2027)'
-        : '11ஆம் வகுப்பு · கணினி அறிவியல் · தமிழ் வழி (சமச்சீர் கல்வி 2026–2027)'
+        ? `${stdEn} · Computer Science · English Medium (Samacheer Kalvi 2026–2027)`
+        : `${stdTa} · கணினி அறிவியல் · தமிழ் வழி (சமச்சீர் கல்வி 2026–2027)`
   }</div>
   <h1>${escapeHtml(examMeta?.examTitle || title)}</h1>
   ${
@@ -898,7 +936,8 @@ export function exportQuestionPaperHtml(payload: PaperExportPayload): string {
   const html = buildStandaloneMarkup(payload, false);
   const baseName = sanitizeFilename(
     payload.examMeta?.examTitle || payload.title,
-    payload.examMeta?.subject ?? 'cs'
+    payload.examMeta?.subject ?? 'cs',
+    payload.examMeta?.standard ?? '11'
   );
   const suffix = payload.withAnswers ? '_With_Answers' : '_Question_Paper';
   const filename = `${baseName}${suffix}.html`;
@@ -911,7 +950,8 @@ export function exportQuestionPaperDoc(payload: PaperExportPayload): string {
   const html = buildStandaloneMarkup(payload, true);
   const baseName = sanitizeFilename(
     payload.examMeta?.examTitle || payload.title,
-    payload.examMeta?.subject ?? 'cs'
+    payload.examMeta?.subject ?? 'cs',
+    payload.examMeta?.standard ?? '11'
   );
   const suffix = payload.withAnswers ? '_With_Answers' : '_Question_Paper';
   const filename = `${baseName}${suffix}.doc`;

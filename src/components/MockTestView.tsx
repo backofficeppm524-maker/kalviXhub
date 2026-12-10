@@ -10,14 +10,24 @@ import {
   Shuffle,
   XCircle,
 } from 'lucide-react';
-import { LessonMeta, MarkCategory, Medium, MockTestResult, Question, Subject } from '../types/cs';
+import {
+  LessonMeta,
+  MarkCategory,
+  Medium,
+  MockTestResult,
+  Question,
+  StandardLevel,
+  Subject,
+} from '../types/cs';
 import { DiagramRenderer } from './DiagramRenderer';
 
 interface MockTestViewProps {
   allQuestions: Question[];
   lessonsMeta: LessonMeta[];
+  standard: StandardLevel;
   medium: Medium;
   subject: Subject;
+  onChangeStandard: (standard: StandardLevel) => void;
   onChangeMedium: (medium: Medium) => void;
   onChangeSubject: (subject: Subject) => void;
   onSaveResult: (result: MockTestResult) => void;
@@ -35,14 +45,18 @@ interface AnswerRecord {
 export const MockTestView: React.FC<MockTestViewProps> = ({
   allQuestions,
   lessonsMeta,
+  standard,
   medium,
   subject,
+  onChangeStandard,
   onChangeMedium,
   onChangeSubject,
   onSaveResult,
 }) => {
   const isEn = medium === 'en';
   const isCa = subject === 'ca';
+  const stdEn = standard === '12' ? '12th Standard' : '11th Standard';
+  const stdTa = standard === '12' ? '12ஆம் வகுப்பு' : '11ஆம் வகுப்பு';
   const [phase, setPhase] = useState<TestPhase>('setup');
   const [selectedLesson, setSelectedLesson] = useState<number | 'all'>('all');
   const [selectedMarks, setSelectedMarks] = useState<MarkCategory | 'all'>(1);
@@ -124,6 +138,7 @@ export const MockTestView: React.FC<MockTestViewProps> = ({
       onSaveResult({
         id: `test-${Date.now()}`,
         dateIso: new Date().toISOString(),
+        standard,
         medium,
         subject,
         lessonFilter: selectedLesson,
@@ -159,11 +174,11 @@ export const MockTestView: React.FC<MockTestViewProps> = ({
         <div className="text-xs font-bold text-amber-300 mb-1">
           {isCa
             ? isEn
-              ? '11th Standard · Computer Applications · Self Assessment'
-              : '11ஆம் வகுப்பு · கணினி பயன்பாடுகள் · சுய மதிப்பீடு'
+              ? `${stdEn} · Computer Applications · Self Assessment`
+              : `${stdTa} · கணினி பயன்பாடுகள் · சுய மதிப்பீடு`
             : isEn
-              ? '11th Standard · Computer Science · Self Assessment'
-              : '11ஆம் வகுப்பு · கணினி அறிவியல் · சுய மதிப்பீடு'}
+              ? `${stdEn} · Computer Science · Self Assessment`
+              : `${stdTa} · கணினி அறிவியல் · சுய மதிப்பீடு`}
         </div>
         <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
           {isEn ? 'Mock Test' : 'மாதிரி தேர்வு (Mock Test)'}
@@ -179,27 +194,52 @@ export const MockTestView: React.FC<MockTestViewProps> = ({
         <section className="rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <h2 className="text-sm sm:text-base font-extrabold text-amber-950 dark:text-amber-100">
-              Computer Applications (English Medium) questions are not yet available
+              {isEn
+                ? `${stdEn} ${isCa ? 'Computer Applications' : 'Computer Science'} (English Medium) questions are not yet available`
+                : `${stdTa} ${isCa ? 'கணினி பயன்பாடுகள்' : 'கணினி அறிவியல்'} (தமிழ் வழி) வினாக்கள் இன்னும் சேர்க்கப்படவில்லை`}
             </h2>
             <p className="text-xs sm:text-sm text-amber-800 dark:text-amber-200">
-              Switch to Tamil Medium (தமிழ் வழி) to take a mock test in 11th Computer Applications, or switch to Computer Science (English Medium).
+              {standard === '12'
+                ? isEn
+                  ? '12th Standard Computer Science (English & Tamil Medium) mock tests are ready, or you can switch back to 11th Standard.'
+                  : '12ஆம் வகுப்பு கணினி அறிவியல் (தமிழ் மற்றும் ஆங்கில வழி) மாதிரித் தேர்வு தயாராக உள்ளது, அல்லது 11ஆம் வகுப்பிற்கு மாறலாம்.'
+                : 'Switch to Tamil Medium or Computer Science to take a mock test.'}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {standard === '12' && (
+              <button
+                type="button"
+                onClick={() => {
+                  onChangeSubject('cs');
+                  onChangeMedium('en');
+                }}
+                className="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-bold whitespace-nowrap min-h-[38px]"
+              >
+                12th CS (English Medium)
+              </button>
+            )}
             <button
               type="button"
-              onClick={() => onChangeMedium('ta')}
+              onClick={() => {
+                onChangeSubject('cs');
+                onChangeMedium('ta');
+              }}
               className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold whitespace-nowrap min-h-[38px]"
             >
-              Switch to தமிழ் வழி (CA)
+              {standard === '12'
+                ? '12th கணினி அறிவியல் (தமிழ் வழி)'
+                : '11th கணினி அறிவியல் (தமிழ் வழி)'}
             </button>
-            <button
-              type="button"
-              onClick={() => onChangeSubject('cs')}
-              className="px-4 py-2 rounded-xl bg-slate-900 dark:bg-violet-600 hover:opacity-90 text-white text-xs font-bold whitespace-nowrap min-h-[38px]"
-            >
-              Switch to Computer Science (EN)
-            </button>
+            {standard === '12' && (
+              <button
+                type="button"
+                onClick={() => onChangeStandard('11')}
+                className="px-4 py-2 rounded-xl bg-slate-900 dark:bg-violet-600 hover:opacity-90 text-white text-xs font-bold whitespace-nowrap min-h-[38px]"
+              >
+                {isEn ? 'Switch to 11th Standard' : '11ஆம் வகுப்பிற்கு மாறு'}
+              </button>
+            )}
           </div>
         </section>
       )}
@@ -249,33 +289,41 @@ export const MockTestView: React.FC<MockTestViewProps> = ({
                   {isEn
                     ? isCa
                       ? 'PART – I : Choose the correct answer (1 Mark)'
-                      : 'SECTION – A : Choose the correct answer (1 Mark)'
+                      : standard === '12'
+                        ? 'PART – I : Choose the best answer (1 Mark)'
+                        : 'SECTION – A : Choose the correct answer (1 Mark)'
                     : 'பகுதி - அ : சரியான விடையைத் தேர்ந்தெடுத்து எழுதுக (1 மதிப்பெண்)'}
                 </option>
                 <option value={2}>
                   {isEn
                     ? isCa
                       ? 'PART – II : Very Short Answers (2 Marks)'
-                      : 'SECTION – B : Very Short Answers (2 Marks)'
+                      : standard === '12'
+                        ? 'PART – II : Answer the following questions (2 Marks)'
+                        : 'SECTION – B : Very Short Answers (2 Marks)'
                     : 'பகுதி - ஆ : குறு வினாக்கள் (2 மதிப்பெண்)'}
                 </option>
                 <option value={3}>
                   {isEn
                     ? isCa
                       ? 'PART – III : Short Answers (3 Marks)'
-                      : 'SECTION – C : Short Answers (3 Marks)'
+                      : standard === '12'
+                        ? 'PART – III : Answer the following questions (3 Marks)'
+                        : 'SECTION – C : Short Answers (3 Marks)'
                     : 'பகுதி - இ : சிறு வினாக்கள் (3 மதிப்பெண்)'}
                 </option>
                 <option value={5}>
                   {isEn
                     ? isCa
                       ? 'PART – IV : Explain in detail (5 Marks)'
-                      : 'SECTION – D : Explain in detail (5 Marks)'
+                      : standard === '12'
+                        ? 'PART – IV : Answer the following questions (5 Marks)'
+                        : 'SECTION – D : Explain in detail (5 Marks)'
                     : 'பகுதி - ஈ : நெடு வினாக்கள் (5 மதிப்பெண்)'}
                 </option>
                 <option value="all">
                   {isEn
-                    ? isCa
+                    ? isCa || standard === '12'
                       ? 'All Parts (Mixed Test)'
                       : 'All Sections (Mixed Test)'
                     : 'அனைத்துப் பகுதிகளும் (கலப்புத் தேர்வு)'}
@@ -388,6 +436,45 @@ export const MockTestView: React.FC<MockTestViewProps> = ({
           {currentQuestion.questionDiagram && (
             <DiagramRenderer diagramId={currentQuestion.questionDiagram} medium={medium} />
           )}
+
+          {currentQuestion.questionTables?.map((tbl, tIdx) => (
+            <div
+              key={tIdx}
+              className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700"
+            >
+              <table className="w-full text-left text-xs sm:text-sm border-collapse">
+                <thead className="bg-slate-100 dark:bg-slate-800">
+                  <tr>
+                    {tbl.headers.map((h, hi) => (
+                      <th
+                        key={hi}
+                        className="px-3.5 py-2 border-b border-slate-200 dark:border-slate-700 font-bold text-slate-800 dark:text-slate-100"
+                      >
+                        {h}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {tbl.rows.map((row, ri) => (
+                    <tr
+                      key={ri}
+                      className="border-b last:border-b-0 border-slate-200 dark:border-slate-700"
+                    >
+                      {row.map((cell, ci) => (
+                        <td
+                          key={ci}
+                          className="px-3.5 py-2 text-slate-700 dark:text-slate-300 whitespace-pre-line align-top"
+                        >
+                          {cell}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ))}
 
           {currentQuestion.questionAfter && (
             <p className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white leading-relaxed whitespace-pre-line">

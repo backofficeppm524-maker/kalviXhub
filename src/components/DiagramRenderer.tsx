@@ -992,6 +992,647 @@ export const DiagramRenderer: React.FC<DiagramRendererProps> = ({ diagramId, med
         </div>
       );
 
+    case 'cs12_l1_engine_flow':
+      return (
+        <div className="my-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 p-4 overflow-x-auto">
+          <div className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">
+            {isEn
+              ? 'Pure Function vs Impure Function Execution Flow'
+              : 'Pure மற்றும் Impure செயற்கூறுகளின் செயல்பாட்டு வரைபடம்'}
+          </div>
+          <svg viewBox="0 0 540 195" className="w-full max-w-xl mx-auto h-auto text-slate-800 dark:text-slate-100">
+            <defs>
+              <marker id="cs12-arr-1" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+                <path d="M0,0 L6,3 L0,6 z" fill="currentColor" />
+              </marker>
+            </defs>
+            {/* Pure Function Row */}
+            <text x="16" y="22" fontSize="11.5" fontWeight="700" fill="#059669">
+              {isEn ? '1. Pure Function (No Side Effects)' : '1. Pure செயற்கூறு (பக்க விளைவு இல்லை)'}
+            </text>
+            <rect x="16" y="32" width="128" height="44" rx="8" fill="#dbeafe" stroke="#2563eb" strokeWidth="1.5" />
+            <text x="80" y="51" textAnchor="middle" fontSize="11" fontWeight="700" fill="#1e3a8a">
+              {isEn ? 'Input Arguments' : 'உள்ளீட்டு செயலுருபுகள்'}
+            </text>
+            <text x="80" y="66" textAnchor="middle" fontSize="10" fill="#1e40af">(x = 5)</text>
+            <line x1="144" y1="54" x2="188" y2="54" stroke="currentColor" strokeWidth="1.7" markerEnd="url(#cs12-arr-1)" />
+            <rect x="192" y="32" width="156" height="44" rx="8" fill="#dcfce7" stroke="#059669" strokeWidth="1.5" />
+            <text x="270" y="51" textAnchor="middle" fontSize="11" fontWeight="700" fill="#064e3b">
+              {isEn ? 'Pure Function Body' : 'Pure செயற்கூறு'}
+            </text>
+            <text x="270" y="66" textAnchor="middle" fontSize="10" fill="#047857">square(x) =&gt; x * x</text>
+            <line x1="348" y1="54" x2="392" y2="54" stroke="currentColor" strokeWidth="1.7" markerEnd="url(#cs12-arr-1)" />
+            <rect x="396" y="32" width="128" height="44" rx="8" fill="#fef3c7" stroke="#d97706" strokeWidth="1.5" />
+            <text x="460" y="51" textAnchor="middle" fontSize="11" fontWeight="700" fill="#78350f">
+              {isEn ? 'Same Output' : 'ஒரே வெளியீடு'}
+            </text>
+            <text x="460" y="66" textAnchor="middle" fontSize="10" fill="#92400e">return 25</text>
+
+            {/* Impure Function Row */}
+            <text x="16" y="106" fontSize="11.5" fontWeight="700" fill="#dc2626">
+              {isEn ? '2. Impure Function (Modifies External State)' : '2. Impure செயற்கூறு (வெளிநிலை மாறும்)'}
+            </text>
+            <rect x="16" y="116" width="128" height="44" rx="8" fill="#ede9fe" stroke="#7c3aed" strokeWidth="1.5" />
+            <text x="80" y="135" textAnchor="middle" fontSize="11" fontWeight="700" fill="#4c1d95">
+              {isEn ? 'External Variable' : 'வெளி மாறி (State)'}
+            </text>
+            <text x="80" y="150" textAnchor="middle" fontSize="10" fill="#5b21b6">y = 10</text>
+            <line x1="144" y1="138" x2="188" y2="138" stroke="currentColor" strokeWidth="1.7" markerEnd="url(#cs12-arr-1)" />
+            <rect x="192" y="116" width="156" height="44" rx="8" fill="#fee2e2" stroke="#dc2626" strokeWidth="1.5" />
+            <text x="270" y="135" textAnchor="middle" fontSize="11" fontWeight="700" fill="#7f1d1d">
+              {isEn ? 'Impure Function' : 'Impure செயற்கூறு'}
+            </text>
+            <text x="270" y="150" textAnchor="middle" fontSize="10" fill="#991b1b">y := y + x (Side Effect)</text>
+            <line x1="348" y1="138" x2="392" y2="138" stroke="currentColor" strokeWidth="1.7" markerEnd="url(#cs12-arr-1)" />
+            <rect x="396" y="116" width="128" height="44" rx="8" fill="#ffe4e6" stroke="#e11d48" strokeWidth="1.5" />
+            <text x="460" y="135" textAnchor="middle" fontSize="11" fontWeight="700" fill="#881337">
+              {isEn ? 'Output Varies' : 'மாறுபடும் வெளியீடு'}
+            </text>
+            <text x="460" y="150" textAnchor="middle" fontSize="10" fill="#9f1239">random() / inc()</text>
+          </svg>
+        </div>
+      );
+
+    case 'cs12_l3_legb_rule':
+      return (
+        <div className="my-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 p-4 overflow-x-auto">
+          <div className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">
+            {isEn ? 'LEGB Scope Hierarchy (Local → Enclosed → Global → Built-in)' : 'LEGB வரையெல்லைப் படிநிலை (Local → Enclosed → Global → Built-in)'}
+          </div>
+          <svg viewBox="0 0 460 220" className="w-full max-w-md mx-auto h-auto text-slate-800 dark:text-slate-100">
+            <defs>
+              <marker id="cs12-arr-2" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+                <path d="M0,0 L6,3 L0,6 z" fill="currentColor" />
+              </marker>
+            </defs>
+            {/* Built-in */}
+            <rect x="16" y="10" width="310" height="198" rx="14" fill="#ede9fe" stroke="#7c3aed" strokeWidth="1.8" />
+            <text x="30" y="30" fontSize="12" fontWeight="800" fill="#4c1d95">
+              {isEn ? 'B - Built-in Scope' : 'B - Built-in Scope (உள்ளிணைந்த வரையெல்லை)'}
+            </text>
+            {/* Global */}
+            <rect x="34" y="42" width="274" height="152" rx="12" fill="#dbeafe" stroke="#2563eb" strokeWidth="1.7" />
+            <text x="48" y="62" fontSize="11.5" fontWeight="800" fill="#1e3a8a">
+              {isEn ? 'G - Global Scope' : 'G - Global Scope (முழுதளாவிய வரையெல்லை)'}
+            </text>
+            {/* Enclosed */}
+            <rect x="52" y="74" width="238" height="106" rx="10" fill="#dcfce7" stroke="#059669" strokeWidth="1.6" />
+            <text x="66" y="94" fontSize="11" fontWeight="800" fill="#064e3b">
+              {isEn ? 'E - Enclosed Scope' : 'E - Enclosed Scope (அடைக்கப்பட்ட வரையெல்லை)'}
+            </text>
+            {/* Local */}
+            <rect x="74" y="108" width="194" height="56" rx="8" fill="#fef3c7" stroke="#d97706" strokeWidth="1.6" />
+            {isEn ? (
+              <text x="171" y="140" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#78350f">L - Local Scope</text>
+            ) : (
+              <>
+                <text x="171" y="132" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#78350f">L - Local Scope</text>
+                <text x="171" y="149" textAnchor="middle" fontSize="10.5" fontWeight="600" fill="#92400e">(உள்ளமை வரையெல்லை)</text>
+              </>
+            )}
+
+            {/* Lookup order arrow on the right */}
+            <line x1="365" y1="172" x2="365" y2="34" stroke="currentColor" strokeWidth="2" markerEnd="url(#cs12-arr-2)" />
+            <text x="380" y="42" fontSize="11" fontWeight="800" fill="#4c1d95">4. Built-in (B)</text>
+            <text x="380" y="78" fontSize="11" fontWeight="800" fill="#1e3a8a">3. Global (G)</text>
+            <text x="380" y="114" fontSize="11" fontWeight="800" fill="#064e3b">2. Enclosed (E)</text>
+            <text x="380" y="150" fontSize="11" fontWeight="800" fill="#b45309">1. Local (L)</text>
+            <text x="365" y="195" textAnchor="middle" fontSize="10" fontWeight="700" fill="currentColor">
+              {isEn ? 'Search Order' : 'தேடல் வரிசை'}
+            </text>
+          </svg>
+        </div>
+      );
+
+    case 'cs12_l4_binary_search':
+      return (
+        <div className="my-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 p-4 overflow-x-auto">
+          <div className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">
+            {isEn ? 'Binary Search Trace (Target Key = 60)' : 'இருமத் தேடல் படிநிலைகள் (தேடும் மதிப்பு = 60)'}
+          </div>
+          <svg viewBox="0 0 540 215" className="w-full max-w-xl mx-auto h-auto text-slate-800 dark:text-slate-100">
+            {[10, 20, 30, 40, 50, 60, 70, 80, 90, 99].map((val, i) => (
+              <g key={i}>
+                <text x={36 + i * 48} y="16" textAnchor="middle" fontSize="10" fontWeight="700" fill="#64748b">[{i}]</text>
+              </g>
+            ))}
+
+            {/* Step 1 */}
+            <text x="14" y="40" fontSize="10.5" fontWeight="700" fill="#1e3a8a">
+              {isEn
+                ? 'Step 1: low=0, high=9 → mid=4 (value 50 < 60 → search right half)'
+                : 'படி 1: low=0, high=9 → mid=4 (மதிப்பு 50 < 60 → வலது பாதிக்குச் செல்)'}
+            </text>
+            {[10, 20, 30, 40, 50, 60, 70, 80, 90, 99].map((val, i) => (
+              <g key={`s1-${i}`}>
+                <rect
+                  x={14 + i * 48}
+                  y="46"
+                  width="44"
+                  height="26"
+                  rx="4"
+                  fill={i === 4 ? '#fef08a' : '#dbeafe'}
+                  stroke={i === 4 ? '#ca8a04' : '#2563eb'}
+                  strokeWidth={i === 4 ? '2' : '1.2'}
+                />
+                <text x={36 + i * 48} y="63" textAnchor="middle" fontSize="11" fontWeight="700" fill="#0f172a">{val}</text>
+              </g>
+            ))}
+
+            {/* Step 2 */}
+            <text x="14" y="98" fontSize="10.5" fontWeight="700" fill="#7c2d12">
+              {isEn
+                ? 'Step 2: low=5, high=9 → mid=7 (value 80 > 60 → search left half)'
+                : 'படி 2: low=5, high=9 → mid=7 (மதிப்பு 80 > 60 → இடது பாதிக்குச் செல்)'}
+            </text>
+            {[10, 20, 30, 40, 50, 60, 70, 80, 90, 99].map((val, i) => (
+              <g key={`s2-${i}`}>
+                <rect
+                  x={14 + i * 48}
+                  y="104"
+                  width="44"
+                  height="26"
+                  rx="4"
+                  fill={i < 5 ? '#f1f5f9' : i === 7 ? '#fed7aa' : '#dbeafe'}
+                  stroke={i < 5 ? '#cbd5e1' : i === 7 ? '#ea580c' : '#2563eb'}
+                  strokeWidth={i === 7 ? '2' : '1.2'}
+                />
+                <text x={36 + i * 48} y="121" textAnchor="middle" fontSize="11" fontWeight="700" fill={i < 5 ? '#94a3b8' : '#0f172a'}>{val}</text>
+              </g>
+            ))}
+
+            {/* Step 3 */}
+            <text x="14" y="156" fontSize="10.5" fontWeight="700" fill="#065f46">
+              {isEn
+                ? 'Step 3: low=5, high=6 → mid=5 (60 == 60 · Found at index 5!)'
+                : 'படி 3: low=5, high=6 → mid=5 (60 == 60 · சுட்டெண் 5-ல் கண்டறியப்பட்டது!)'}
+            </text>
+            {[10, 20, 30, 40, 50, 60, 70, 80, 90, 99].map((val, i) => (
+              <g key={`s3-${i}`}>
+                <rect
+                  x={14 + i * 48}
+                  y="162"
+                  width="44"
+                  height="26"
+                  rx="4"
+                  fill={i === 5 ? '#bbf7d0' : i === 6 ? '#dbeafe' : '#f1f5f9'}
+                  stroke={i === 5 ? '#16a34a' : i === 6 ? '#2563eb' : '#cbd5e1'}
+                  strokeWidth={i === 5 ? '2.2' : '1.2'}
+                />
+                <text x={36 + i * 48} y="179" textAnchor="middle" fontSize="11" fontWeight="700" fill={i === 5 || i === 6 ? '#0f172a' : '#94a3b8'}>{val}</text>
+              </g>
+            ))}
+          </svg>
+        </div>
+      );
+
+    case 'cs12_l11_data_models':
+      return (
+        <div className="my-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 p-4 overflow-x-auto">
+          <div className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">
+            {isEn ? 'Database Data Models' : 'தரவுத்தள தரவு மாதிரிகள்'}
+          </div>
+          <svg viewBox="0 0 560 320" className="w-full max-w-2xl mx-auto h-auto text-slate-800 dark:text-slate-100">
+            {/* Panel 1: Hierarchical */}
+            <rect x="8" y="8" width="266" height="148" rx="8" fill="#ffffff" stroke="#cbd5e1" strokeWidth="1.2" />
+            <text x="141" y="25" textAnchor="middle" fontSize="11" fontWeight="800" fill="#1e3a8a">
+              {isEn ? '1. Hierarchical Model' : '1. படிநிலை மாதிரி (Hierarchical)'}
+            </text>
+            <rect x="108" y="34" width="66" height="22" rx="4" fill="#dbeafe" stroke="#2563eb" />
+            <text x="141" y="49" textAnchor="middle" fontSize="10" fontWeight="700" fill="#1e3a8a">School</text>
+            <line x1="141" y1="56" x2="141" y2="66" stroke="#334155" />
+            <line x1="85" y1="66" x2="198" y2="66" stroke="#334155" />
+            <line x1="85" y1="66" x2="85" y2="76" stroke="#334155" />
+            <line x1="198" y1="66" x2="198" y2="76" stroke="#334155" />
+            <rect x="52" y="76" width="66" height="22" rx="4" fill="#dcfce7" stroke="#059669" />
+            <text x="85" y="91" textAnchor="middle" fontSize="10" fontWeight="700" fill="#064e3b">Course</text>
+            <rect x="165" y="76" width="66" height="22" rx="4" fill="#dcfce7" stroke="#059669" />
+            <text x="198" y="91" textAnchor="middle" fontSize="10" fontWeight="700" fill="#064e3b">Resources</text>
+            <line x1="85" y1="98" x2="85" y2="108" stroke="#334155" />
+            <line x1="48" y1="108" x2="122" y2="108" stroke="#334155" />
+            <line x1="48" y1="108" x2="48" y2="118" stroke="#334155" />
+            <line x1="122" y1="108" x2="122" y2="118" stroke="#334155" />
+            <rect x="20" y="118" width="56" height="22" rx="4" fill="#fef3c7" stroke="#d97706" />
+            <text x="48" y="133" textAnchor="middle" fontSize="10" fontWeight="700" fill="#78350f">Theory</text>
+            <rect x="94" y="118" width="56" height="22" rx="4" fill="#fef3c7" stroke="#d97706" />
+            <text x="122" y="133" textAnchor="middle" fontSize="10" fontWeight="700" fill="#78350f">Lab</text>
+
+            {/* Panel 2: Network */}
+            <rect x="286" y="8" width="266" height="148" rx="8" fill="#ffffff" stroke="#cbd5e1" strokeWidth="1.2" />
+            <text x="419" y="25" textAnchor="middle" fontSize="11" fontWeight="800" fill="#6b21a8">
+              {isEn ? '2. Network Model' : '2. வலையமைப்பு மாதிரி (Network)'}
+            </text>
+            <rect x="384" y="34" width="70" height="22" rx="4" fill="#ede9fe" stroke="#7c3aed" />
+            <text x="419" y="49" textAnchor="middle" fontSize="10" fontWeight="700" fill="#4c1d95">School</text>
+            <line x1="419" y1="56" x2="340" y2="76" stroke="#334155" />
+            <line x1="419" y1="56" x2="419" y2="76" stroke="#334155" />
+            <line x1="419" y1="56" x2="498" y2="76" stroke="#334155" />
+            <rect x="306" y="76" width="68" height="22" rx="4" fill="#dbeafe" stroke="#2563eb" />
+            <text x="340" y="91" textAnchor="middle" fontSize="10" fontWeight="700" fill="#1e3a8a">Library</text>
+            <rect x="385" y="76" width="68" height="22" rx="4" fill="#dbeafe" stroke="#2563eb" />
+            <text x="419" y="91" textAnchor="middle" fontSize="10" fontWeight="700" fill="#1e3a8a">Office</text>
+            <rect x="464" y="76" width="68" height="22" rx="4" fill="#dbeafe" stroke="#2563eb" />
+            <text x="498" y="91" textAnchor="middle" fontSize="10" fontWeight="700" fill="#1e3a8a">Staff</text>
+            <line x1="340" y1="98" x2="419" y2="118" stroke="#334155" />
+            <line x1="419" y1="98" x2="419" y2="118" stroke="#334155" />
+            <line x1="498" y1="98" x2="419" y2="118" stroke="#334155" />
+            <rect x="379" y="118" width="80" height="24" rx="4" fill="#dcfce7" stroke="#059669" />
+            <text x="419" y="134" textAnchor="middle" fontSize="10" fontWeight="700" fill="#064e3b">Student</text>
+
+            {/* Panel 3: ER Model */}
+            <rect x="8" y="164" width="266" height="148" rx="8" fill="#ffffff" stroke="#cbd5e1" strokeWidth="1.2" />
+            <text x="141" y="182" textAnchor="middle" fontSize="11" fontWeight="800" fill="#9d174d">
+              {isEn ? '3. ER Model (Entity-Relationship)' : '3. ER மாதிரி (Entity-Relationship)'}
+            </text>
+            <ellipse cx="44" cy="206" rx="28" ry="12" fill="#fce7f3" stroke="#db2777" />
+            <text x="44" y="210" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#831843">D-id</text>
+            <ellipse cx="96" cy="206" rx="30" ry="12" fill="#fce7f3" stroke="#db2777" />
+            <text x="96" y="210" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#831843">D-Name</text>
+            <line x1="44" y1="218" x2="54" y2="236" stroke="#334155" />
+            <line x1="90" y1="218" x2="72" y2="236" stroke="#334155" />
+            <rect x="24" y="236" width="66" height="26" fill="#dbeafe" stroke="#2563eb" strokeWidth="1.4" />
+            <text x="57" y="253" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#1e3a8a">Doctor</text>
+            <line x1="90" y1="249" x2="112" y2="249" stroke="#334155" />
+            <polygon points="141,231 170,249 141,267 112,249" fill="#fef3c7" stroke="#d97706" strokeWidth="1.4" />
+            <text x="141" y="252" textAnchor="middle" fontSize="9" fontWeight="700" fill="#78350f">Diagnosis</text>
+            <line x1="170" y1="249" x2="192" y2="249" stroke="#334155" />
+            <rect x="192" y="236" width="66" height="26" fill="#dcfce7" stroke="#059669" strokeWidth="1.4" />
+            <text x="225" y="253" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#064e3b">Patient</text>
+            <ellipse cx="192" cy="292" rx="28" ry="12" fill="#fce7f3" stroke="#db2777" />
+            <text x="192" y="296" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#831843">P-id</text>
+            <ellipse cx="244" cy="292" rx="28" ry="12" fill="#fce7f3" stroke="#db2777" />
+            <text x="244" y="296" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#831843">P-Name</text>
+            <line x1="210" y1="262" x2="196" y2="280" stroke="#334155" />
+            <line x1="236" y1="262" x2="242" y2="280" stroke="#334155" />
+
+            {/* Panel 4: Object Model */}
+            <rect x="286" y="164" width="266" height="148" rx="8" fill="#ffffff" stroke="#cbd5e1" strokeWidth="1.2" />
+            <text x="419" y="182" textAnchor="middle" fontSize="11" fontWeight="800" fill="#065f46">
+              {isEn ? '4. Object Model' : '4. பொருள் நோக்கு மாதிரி (Object Model)'}
+            </text>
+            <rect x="359" y="190" width="120" height="36" rx="4" fill="#ede9fe" stroke="#7c3aed" />
+            <text x="419" y="204" textAnchor="middle" fontSize="10" fontWeight="700" fill="#4c1d95">Shape</text>
+            <text x="419" y="218" textAnchor="middle" fontSize="8.5" fill="#5b21b6">get_area(), get_perim()</text>
+            <line x1="419" y1="226" x2="419" y2="238" stroke="#334155" />
+            <line x1="335" y1="238" x2="503" y2="238" stroke="#334155" />
+            <line x1="335" y1="238" x2="335" y2="248" stroke="#334155" />
+            <line x1="419" y1="238" x2="419" y2="248" stroke="#334155" />
+            <line x1="503" y1="238" x2="503" y2="248" stroke="#334155" />
+            <rect x="296" y="248" width="78" height="44" rx="4" fill="#dbeafe" stroke="#2563eb" />
+            <text x="335" y="264" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#1e3a8a">Circle</text>
+            <text x="335" y="280" textAnchor="middle" fontSize="8.5" fill="#1e40af">radius</text>
+            <rect x="380" y="248" width="78" height="44" rx="4" fill="#dcfce7" stroke="#059669" />
+            <text x="419" y="264" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#064e3b">Rectangle</text>
+            <text x="419" y="280" textAnchor="middle" fontSize="8.5" fill="#047857">length, breadth</text>
+            <rect x="464" y="248" width="78" height="44" rx="4" fill="#fef3c7" stroke="#d97706" />
+            <text x="503" y="264" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#78350f">Triangle</text>
+            <text x="503" y="280" textAnchor="middle" fontSize="8.5" fill="#92400e">base, height</text>
+          </svg>
+        </div>
+      );
+
+    case 'cs12_l11_relationships':
+      return (
+        <div className="my-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 p-4 overflow-x-auto">
+          <div className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">
+            {isEn ? 'Types of Database Relationships' : 'தரவுத்தள உறவுநிலைகளின் வகைகள் (1:1, 1:M, M:1, M:M)'}
+          </div>
+          <svg viewBox="0 0 560 320" className="w-full max-w-2xl mx-auto h-auto text-slate-800 dark:text-slate-100">
+            {/* 1:1 */}
+            <rect x="8" y="8" width="266" height="148" rx="8" fill="#ffffff" stroke="#cbd5e1" strokeWidth="1.2" />
+            <text x="141" y="26" textAnchor="middle" fontSize="11" fontWeight="800" fill="#1e3a8a">
+              {isEn ? '1. One-to-One Relationship (1:1)' : '1. ஒன்றுடன் ஒன்று உறவுநிலை (1:1)'}
+            </text>
+            <ellipse cx="76" cy="92" rx="48" ry="48" fill="#eff6ff" stroke="#2563eb" strokeWidth="1.4" />
+            <text x="76" y="38" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#1e3a8a">Student</text>
+            <text x="76" y="72" textAnchor="middle" fontSize="9.5" fill="#0f172a">Rifavah</text>
+            <text x="76" y="95" textAnchor="middle" fontSize="9.5" fill="#0f172a">Vignesh</text>
+            <text x="76" y="118" textAnchor="middle" fontSize="9.5" fill="#0f172a">Anand</text>
+            <ellipse cx="206" cy="92" rx="48" ry="48" fill="#f0fdf4" stroke="#059669" strokeWidth="1.4" />
+            <text x="206" y="38" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#064e3b">Exam No</text>
+            <text x="206" y="72" textAnchor="middle" fontSize="9.5" fill="#0f172a">1001</text>
+            <text x="206" y="95" textAnchor="middle" fontSize="9.5" fill="#0f172a">1002</text>
+            <text x="206" y="118" textAnchor="middle" fontSize="9.5" fill="#0f172a">1003</text>
+            <line x1="104" y1="69" x2="180" y2="69" stroke="#334155" strokeWidth="1.3" />
+            <line x1="104" y1="92" x2="180" y2="92" stroke="#334155" strokeWidth="1.3" />
+            <line x1="104" y1="115" x2="180" y2="115" stroke="#334155" strokeWidth="1.3" />
+
+            {/* 1:M */}
+            <rect x="286" y="8" width="266" height="148" rx="8" fill="#ffffff" stroke="#cbd5e1" strokeWidth="1.2" />
+            <text x="419" y="26" textAnchor="middle" fontSize="11" fontWeight="800" fill="#065f46">
+              {isEn ? '2. One-to-Many Relationship (1:M)' : '2. ஒன்றுடன் பல உறவுநிலை (1:M)'}
+            </text>
+            <ellipse cx="354" cy="92" rx="48" ry="48" fill="#faf5ff" stroke="#7c3aed" strokeWidth="1.4" />
+            <text x="354" y="38" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#4c1d95">Department</text>
+            <text x="354" y="72" textAnchor="middle" fontSize="9.5" fill="#0f172a">Tamil</text>
+            <text x="354" y="95" textAnchor="middle" fontSize="9.5" fill="#0f172a">Maths</text>
+            <text x="354" y="118" textAnchor="middle" fontSize="9.5" fill="#0f172a">Computer</text>
+            <ellipse cx="484" cy="92" rx="48" ry="48" fill="#fffbeb" stroke="#d97706" strokeWidth="1.4" />
+            <text x="484" y="38" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#78350f">Staff</text>
+            <text x="484" y="62" textAnchor="middle" fontSize="9" fill="#0f172a">Sumi</text>
+            <text x="484" y="77" textAnchor="middle" fontSize="9" fill="#0f172a">Aruna</text>
+            <text x="484" y="92" textAnchor="middle" fontSize="9" fill="#0f172a">Prabhu</text>
+            <text x="484" y="107" textAnchor="middle" fontSize="9" fill="#0f172a">Anand</text>
+            <text x="484" y="122" textAnchor="middle" fontSize="9" fill="#0f172a">Raja</text>
+            <line x1="378" y1="69" x2="462" y2="59" stroke="#334155" strokeWidth="1.2" />
+            <line x1="378" y1="69" x2="462" y2="74" stroke="#334155" strokeWidth="1.2" />
+            <line x1="378" y1="92" x2="462" y2="89" stroke="#334155" strokeWidth="1.2" />
+            <line x1="382" y1="115" x2="462" y2="104" stroke="#334155" strokeWidth="1.2" />
+            <line x1="382" y1="115" x2="462" y2="119" stroke="#334155" strokeWidth="1.2" />
+
+            {/* M:1 */}
+            <rect x="8" y="164" width="266" height="148" rx="8" fill="#ffffff" stroke="#cbd5e1" strokeWidth="1.2" />
+            <text x="141" y="182" textAnchor="middle" fontSize="11" fontWeight="800" fill="#7c2d12">
+              {isEn ? '3. Many-to-One Relationship (M:1)' : '3. பலவற்றுடன் ஒன்று (M:1)'}
+            </text>
+            <ellipse cx="76" cy="248" rx="48" ry="48" fill="#fff7ed" stroke="#ea580c" strokeWidth="1.4" />
+            <text x="76" y="194" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#9a3412">Staff</text>
+            <text x="76" y="228" textAnchor="middle" fontSize="9.5" fill="#0f172a">Rifayah</text>
+            <text x="76" y="251" textAnchor="middle" fontSize="9.5" fill="#0f172a">Vignesh</text>
+            <text x="76" y="274" textAnchor="middle" fontSize="9.5" fill="#0f172a">Anand</text>
+            <ellipse cx="206" cy="248" rx="48" ry="48" fill="#eff6ff" stroke="#2563eb" strokeWidth="1.4" />
+            <text x="206" y="194" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#1e3a8a">Department</text>
+            <text x="206" y="236" textAnchor="middle" fontSize="9.5" fill="#0f172a">Maths</text>
+            <text x="206" y="266" textAnchor="middle" fontSize="9.5" fill="#0f172a">Computer</text>
+            <line x1="104" y1="225" x2="176" y2="233" stroke="#334155" strokeWidth="1.3" />
+            <line x1="104" y1="248" x2="176" y2="233" stroke="#334155" strokeWidth="1.3" />
+            <line x1="104" y1="271" x2="176" y2="263" stroke="#334155" strokeWidth="1.3" />
+
+            {/* M:M */}
+            <rect x="286" y="164" width="266" height="148" rx="8" fill="#ffffff" stroke="#cbd5e1" strokeWidth="1.2" />
+            <text x="419" y="182" textAnchor="middle" fontSize="11" fontWeight="800" fill="#9d174d">
+              {isEn ? '4. Many-to-Many Relationship (M:M)' : '4. பலவற்றுடன் பல உறவுநிலை (M:M)'}
+            </text>
+            <ellipse cx="354" cy="248" rx="48" ry="48" fill="#fdf2f8" stroke="#db2777" strokeWidth="1.4" />
+            <text x="354" y="194" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#831843">Books</text>
+            <text x="354" y="228" textAnchor="middle" fontSize="9.5" fill="#0f172a">Python</text>
+            <text x="354" y="251" textAnchor="middle" fontSize="9.5" fill="#0f172a">SQL</text>
+            <text x="354" y="274" textAnchor="middle" fontSize="9.5" fill="#0f172a">C++</text>
+            <ellipse cx="484" cy="248" rx="48" ry="48" fill="#f0fdf4" stroke="#059669" strokeWidth="1.4" />
+            <text x="484" y="194" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#064e3b">Student</text>
+            <text x="484" y="228" textAnchor="middle" fontSize="9.5" fill="#0f172a">Sumitha</text>
+            <text x="484" y="251" textAnchor="middle" fontSize="9.5" fill="#0f172a">Jingsily</text>
+            <text x="484" y="274" textAnchor="middle" fontSize="9.5" fill="#0f172a">Anbu</text>
+            <line x1="382" y1="225" x2="454" y2="225" stroke="#334155" strokeWidth="1.2" />
+            <line x1="382" y1="225" x2="454" y2="248" stroke="#334155" strokeWidth="1.2" />
+            <line x1="382" y1="248" x2="454" y2="248" stroke="#334155" strokeWidth="1.2" />
+            <line x1="382" y1="248" x2="454" y2="271" stroke="#334155" strokeWidth="1.2" />
+            <line x1="382" y1="271" x2="454" y2="225" stroke="#334155" strokeWidth="1.2" />
+            <line x1="382" y1="271" x2="454" y2="271" stroke="#334155" strokeWidth="1.2" />
+          </svg>
+        </div>
+      );
+
+    case 'cs12_l16_matplotlib_opts':
+      return (
+        <div className="my-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 p-4 overflow-x-auto">
+          <div className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">
+            {isEn ? 'Choose the correct Matplotlib output for plt.plot(3,2)' : 'பொருத்தமான Matplotlib வெளியீட்டைத் தேர்ந்தெடுக்கவும்'}
+          </div>
+          <svg viewBox="0 0 540 310" className="w-full max-w-xl mx-auto h-auto text-slate-800 dark:text-slate-100">
+            {/* Option (a) */}
+            <rect x="8" y="8" width="254" height="142" rx="6" fill="#ffffff" stroke="#94a3b8" strokeWidth="1.3" />
+            <text x="18" y="25" fontSize="11" fontWeight="800" fill="#1e293b">{isEn ? '(a)' : '(அ)'}</text>
+            <text x="140" y="25" textAnchor="middle" fontSize="10" fontWeight="700" fill="#0f172a">Epic Info</text>
+            <rect x="46" y="34" width="196" height="86" fill="#f8fafc" stroke="#334155" strokeWidth="1" />
+            <polyline points="54,110 86,88 118,52 150,74 182,42 214,68" fill="none" stroke="#16a34a" strokeWidth="1.8" />
+            <polyline points="54,100 86,70 118,92 150,48 182,84 214,44" fill="none" stroke="#2563eb" strokeWidth="1.8" />
+            <text x="144" y="135" textAnchor="middle" fontSize="9.5" fill="#334155">X axis</text>
+            <text x="26" y="80" textAnchor="middle" fontSize="9.5" fill="#334155" transform="rotate(-90 26 80)">Y axis</text>
+
+            {/* Option (b) */}
+            <rect x="278" y="8" width="254" height="142" rx="6" fill="#ffffff" stroke="#94a3b8" strokeWidth="1.3" />
+            <text x="288" y="25" fontSize="11" fontWeight="800" fill="#1e293b">{isEn ? '(b)' : '(ஆ)'}</text>
+            <text x="412" y="25" textAnchor="middle" fontSize="10" fontWeight="700" fill="#dc2626">title (&quot;info&quot;)</text>
+            <rect x="322" y="34" width="190" height="86" fill="#f8fafc" stroke="#334155" strokeWidth="1" />
+            <polyline points="344,106 378,76 412,50" fill="none" stroke="#2563eb" strokeWidth="2" />
+            <text x="417" y="135" textAnchor="middle" fontSize="9.5" fill="#dc2626">x axis</text>
+            <text x="298" y="80" textAnchor="middle" fontSize="9.5" fill="#dc2626" transform="rotate(-90 298 80)">y axis</text>
+
+            {/* Option (c) - Zoomed line */}
+            <rect x="8" y="160" width="254" height="142" rx="6" fill="#ffffff" stroke="#94a3b8" strokeWidth="1.3" />
+            <text x="18" y="177" fontSize="11" fontWeight="800" fill="#1e293b">{isEn ? '(c)' : '(இ)'}</text>
+            <rect x="58" y="180" width="184" height="90" fill="#f8fafc" stroke="#334155" strokeWidth="1" />
+            <line x1="60" y1="268" x2="240" y2="182" stroke="#1d4ed8" strokeWidth="2" />
+            <text x="52" y="188" textAnchor="end" fontSize="8" fill="#475569">2.100</text>
+            <text x="52" y="226" textAnchor="end" fontSize="8" fill="#475569">2.000</text>
+            <text x="52" y="268" textAnchor="end" fontSize="8" fill="#475569">1.900</text>
+            <text x="72" y="283" fontSize="8" fill="#475569">2.85</text>
+            <text x="142" y="283" fontSize="8" fill="#475569">3.00</text>
+            <text x="218" y="283" fontSize="8" fill="#475569">3.15</text>
+
+            {/* Option (d) */}
+            <rect x="278" y="160" width="254" height="142" rx="6" fill="#ffffff" stroke="#94a3b8" strokeWidth="1.3" />
+            <text x="288" y="177" fontSize="11" fontWeight="800" fill="#1e293b">{isEn ? '(d)' : '(ஈ)'}</text>
+            <rect x="322" y="180" width="190" height="90" fill="#f8fafc" stroke="#334155" strokeWidth="1" />
+            <line x1="330" y1="264" x2="504" y2="186" stroke="#2563eb" strokeWidth="2" />
+            <text x="298" y="228" textAnchor="middle" fontSize="8.5" fill="#334155" transform="rotate(-90 298 228)">some numbers</text>
+            <text x="330" y="283" fontSize="8" fill="#475569">0.0</text>
+            <text x="414" y="283" fontSize="8" fill="#475569">1.5</text>
+            <text x="498" y="283" fontSize="8" fill="#475569">3.0</text>
+          </svg>
+        </div>
+      );
+
+    case 'cs12_l16_bar_chart':
+      return (
+        <div className="my-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 p-4 overflow-x-auto">
+          <div className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">
+            {isEn ? 'Grouped Bar Chart Output (Epic Graph)' : 'பட்டை விளக்கப்பட வெளியீடு (Epic Graph)'}
+          </div>
+          <svg viewBox="0 0 460 265" className="w-full max-w-md mx-auto h-auto">
+            <rect x="6" y="6" width="448" height="253" rx="8" fill="#ffffff" stroke="#94a3b8" strokeWidth="1.2" />
+            <text x="235" y="24" textAnchor="middle" fontSize="11" fontWeight="800" fill="#0f172a">Epic Graph</text>
+            <text x="235" y="37" textAnchor="middle" fontSize="10" fontWeight="600" fill="#334155">Another Line! Whoa</text>
+            {/* Plot Box */}
+            <rect x="64" y="46" width="366" height="176" fill="#ffffff" stroke="#334155" strokeWidth="1.2" />
+            {/* Y-axis ticks (0..8) */}
+            {[0, 2, 4, 6, 8].map((v) => {
+              const py = 222 - v * 20;
+              return (
+                <g key={v}>
+                  <line x1="60" y1={py} x2="64" y2={py} stroke="#334155" />
+                  <text x="55" y={py + 4} textAnchor="end" fontSize="9.5" fill="#334155">{v}</text>
+                </g>
+              );
+            })}
+            {/* Bars: blue at [1,3,5,7,9] heights [5,2,7,8,2]; green at [2,4,6,8,10] heights [8,6,2,5,6] */}
+            {[
+              { x: 1, h: 5, c: '#2563eb' },
+              { x: 2, h: 8, c: '#16a34a' },
+              { x: 3, h: 2, c: '#2563eb' },
+              { x: 4, h: 6, c: '#16a34a' },
+              { x: 5, h: 7, c: '#2563eb' },
+              { x: 6, h: 2, c: '#16a34a' },
+              { x: 7, h: 8, c: '#2563eb' },
+              { x: 8, h: 5, c: '#16a34a' },
+              { x: 9, h: 2, c: '#2563eb' },
+              { x: 10, h: 6, c: '#16a34a' },
+            ].map((b, idx) => {
+              const px = 78 + b.x * 31;
+              const bh = b.h * 20;
+              return (
+                <rect key={idx} x={px - 11} y={222 - bh} width="22" height={bh} fill={b.c} />
+              );
+            })}
+            {/* X-axis ticks */}
+            {[0, 2, 4, 6, 8, 10].map((v) => (
+              <text key={v} x={78 + v * 31} y="236" textAnchor="middle" fontSize="9.5" fill="#334155">{v}</text>
+            ))}
+            <text x="247" y="252" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#0f172a">bar number</text>
+            <text x="24" y="136" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#0f172a" transform="rotate(-90 24 136)">bar height</text>
+            {/* Legend */}
+            <rect x="318" y="54" width="104" height="36" rx="4" fill="#ffffff" stroke="#cbd5e1" />
+            <rect x="326" y="61" width="12" height="8" fill="#2563eb" />
+            <text x="344" y="69" fontSize="9.5" fill="#0f172a">Example one</text>
+            <rect x="326" y="76" width="12" height="8" fill="#16a34a" />
+            <text x="344" y="84" fontSize="9.5" fill="#0f172a">Example two</text>
+          </svg>
+        </div>
+      );
+
+    case 'cs12_l16_pie_chart':
+      return (
+        <div className="my-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 p-4 overflow-x-auto">
+          <div className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">
+            {isEn ? 'Pie Chart Output (Interesting Graph)' : 'வட்ட விளக்கப்பட வெளியீடு (Pie Chart)'}
+          </div>
+          <svg viewBox="0 0 380 265" className="w-full max-w-sm mx-auto h-auto">
+            <rect x="8" y="8" width="364" height="249" rx="8" fill="#ffffff" stroke="#94a3b8" strokeWidth="1.2" />
+            <rect x="8" y="8" width="364" height="24" rx="8" fill="#e2e8f0" />
+            <text x="22" y="24" fontSize="10" fontWeight="700" fill="#334155">Figure 1</text>
+            <text x="190" y="48" textAnchor="middle" fontSize="11" fontWeight="800" fill="#0f172a">Interesting Graph</text>
+            <text x="190" y="61" textAnchor="middle" fontSize="9.5" fontWeight="600" fill="#475569">Check it out</text>
+            {/* Pie center (190, 148), radius 68 */}
+            {/* Working 8.3% (-30 to 0 deg): Red */}
+            <path d="M190,148 L248.9,114 A68,68 0 0,1 258,148 Z" fill="#dc2626" stroke="#ffffff" strokeWidth="1.2" />
+            {/* Sleeping 29.2% (0 to 105 deg): Cyan */}
+            <path d="M190,148 L258,148 A68,68 0 0,1 172.4,213.7 Z" fill="#06b6d4" stroke="#ffffff" strokeWidth="1.2" />
+            {/* Eating 8.3% (105 to 135 deg): Magenta */}
+            <path d="M190,148 L172.4,213.7 A68,68 0 0,1 141.9,196.1 Z" fill="#d946ef" stroke="#ffffff" strokeWidth="1.2" />
+            {/* Playing 54.2% (135 to 330 deg): Blue */}
+            <path d="M190,148 L141.9,196.1 A68,68 0 1,1 248.9,114 Z" fill="#2563eb" stroke="#ffffff" strokeWidth="1.2" />
+
+            {/* Labels */}
+            <text x="128" y="102" fontSize="9.5" fontWeight="700" fill="#ffffff">54.2%</text>
+            <text x="108" y="122" fontSize="9.5" fontWeight="700" fill="#1e293b" textAnchor="end">Playing</text>
+            <text x="264" y="130" fontSize="9.5" fontWeight="700" fill="#1e293b">Working</text>
+            <text x="220" y="138" fontSize="8.5" fontWeight="700" fill="#ffffff">8.3%</text>
+            <text x="210" y="184" fontSize="9" fontWeight="700" fill="#0f172a">29.2%</text>
+            <text x="242" y="210" fontSize="9.5" fontWeight="700" fill="#1e293b">Sleeping</text>
+            <text x="164" y="198" fontSize="8.5" fontWeight="700" fill="#ffffff">8.3%</text>
+            <text x="134" y="218" fontSize="9.5" fontWeight="700" fill="#1e293b" textAnchor="end">Eating</text>
+          </svg>
+        </div>
+      );
+
+    case 'cs12_l16_line_chart':
+      return (
+        <div className="my-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 p-4 overflow-x-auto">
+          <div className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">
+            {isEn ? 'Line Chart Output (Year vs Population in India)' : 'கோட்டு வரைபட வெளியீடு (Year vs Population in India)'}
+          </div>
+          <svg viewBox="0 0 460 255" className="w-full max-w-md mx-auto h-auto">
+            <rect x="6" y="6" width="448" height="243" rx="8" fill="#ffffff" stroke="#94a3b8" strokeWidth="1.2" />
+            <text x="244" y="26" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#0f172a">Year vs Population in India</text>
+            <rect x="86" y="38" width="340" height="168" fill="#ffffff" stroke="#334155" strokeWidth="1.2" />
+            {[
+              { y: 196, label: '8.940e6' },
+              { y: 156, label: '8.945e6' },
+              { y: 116, label: '8.950e6' },
+              { y: 76, label: '8.955e6' },
+              { y: 46, label: '8.960e6' },
+            ].map((t, idx) => (
+              <g key={idx}>
+                <line x1="82" y1={t.y} x2="86" y2={t.y} stroke="#334155" />
+                <text x="78" y={t.y + 3} textAnchor="end" fontSize="8.5" fill="#334155">{t.label}</text>
+              </g>
+            ))}
+            {/* Data points 2014..2018 */}
+            <polyline
+              points="104,200 176,84 248,46 320,70 392,166"
+              fill="none"
+              stroke="#2563eb"
+              strokeWidth="2.2"
+            />
+            {[
+              { x: 104, y: 200, yr: '2014' },
+              { x: 176, y: 84, yr: '2015' },
+              { x: 248, y: 46, yr: '2016' },
+              { x: 320, y: 70, yr: '2017' },
+              { x: 392, y: 166, yr: '2018' },
+            ].map((p) => (
+              <g key={p.yr}>
+                <circle cx={p.x} cy={p.y} r="3.5" fill="#1d4ed8" />
+                <text x={p.x} y="220" textAnchor="middle" fontSize="9.5" fill="#334155">{p.yr}</text>
+              </g>
+            ))}
+            <text x="256" y="238" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#0f172a">Year</text>
+            <text x="22" y="122" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#0f172a" transform="rotate(-90 22 122)">Total Population</text>
+          </svg>
+        </div>
+      );
+
+    case 'cs12_l16_toolbar':
+      return (
+        <div className="my-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 p-4 overflow-x-auto">
+          <div className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">
+            {isEn ? 'Matplotlib Plot Navigation Toolbar Icons' : 'Matplotlib வரைபடக் கருவிப்பட்டை பொத்தான்கள்'}
+          </div>
+          <svg viewBox="0 0 540 165" className="w-full max-w-xl mx-auto h-auto text-slate-800 dark:text-slate-100">
+            <rect x="65" y="62" width="410" height="42" rx="6" fill="#f1f5f9" stroke="#64748b" strokeWidth="1.5" />
+            {/* 7 Toolbar Icon Boxes */}
+            {[
+              { x: 80, sym: '🏠', name: 'Home' },
+              { x: 132, sym: '←', name: 'Back' },
+              { x: 178, sym: '→', name: 'Forward' },
+              { x: 232, sym: '✥', name: 'Pan Axis' },
+              { x: 288, sym: '🔍', name: 'Zoom' },
+              { x: 350, sym: '⊞', name: 'Subplots' },
+              { x: 416, sym: '💾', name: 'Save' },
+            ].map((b, i) => (
+              <g key={i}>
+                <rect x={b.x} y="69" width="38" height="28" rx="4" fill="#ffffff" stroke="#94a3b8" strokeWidth="1.2" />
+                <text x={b.x + 19} y="88" textAnchor="middle" fontSize="14" fill="#0f172a">{b.sym}</text>
+              </g>
+            ))}
+
+            {/* Top Labels & Callouts */}
+            <text x="99" y="24" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#1e3a8a">
+              {isEn ? '1. Home' : '1. முகப்பு (Home)'}
+            </text>
+            <line x1="99" y1="30" x2="99" y2="62" stroke="#2563eb" strokeWidth="1.2" />
+
+            <text x="251" y="24" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#065f46">
+              {isEn ? '3. Pan Axis' : '3. பான் ஆக்ஸிஸ் (Pan)'}
+            </text>
+            <line x1="251" y1="30" x2="251" y2="62" stroke="#059669" strokeWidth="1.2" />
+
+            <text x="369" y="24" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#6b21a8">
+              {isEn ? '5. Configure Subplots' : '5. சப் ப்ளாட் கட்டமைப்பு'}
+            </text>
+            <line x1="369" y1="30" x2="369" y2="62" stroke="#7c3aed" strokeWidth="1.2" />
+
+            {/* Bottom Labels & Callouts */}
+            <text x="174" y="144" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#9a3412">
+              {isEn ? '2. Back / Forward' : '2. பின்னோக்கி / முன்னோக்கி'}
+            </text>
+            <line x1="151" y1="104" x2="174" y2="128" stroke="#ea580c" strokeWidth="1.2" />
+            <line x1="197" y1="104" x2="174" y2="128" stroke="#ea580c" strokeWidth="1.2" />
+
+            <text x="307" y="144" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#9d174d">
+              {isEn ? '4. Zoom' : '4. பெரிதாக்கு (Zoom)'}
+            </text>
+            <line x1="307" y1="104" x2="307" y2="128" stroke="#db2777" strokeWidth="1.2" />
+
+            <text x="440" y="144" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#0f766e">
+              {isEn ? '6. Save' : '6. சேமி (Save)'}
+            </text>
+            <line x1="435" y1="104" x2="435" y2="128" stroke="#0d9488" strokeWidth="1.2" />
+          </svg>
+        </div>
+      );
+
     default:
       return null;
   }

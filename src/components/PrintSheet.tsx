@@ -31,6 +31,13 @@ const PART_PRINT_TITLES_CA_EN: Record<MarkCategory, string> = {
   5: 'PART – IV : Explain in detail',
 };
 
+const PART_PRINT_TITLES_CS12_EN: Record<MarkCategory, string> = {
+  1: 'PART – I : Choose the best answer',
+  2: 'PART – II : Answer the following questions',
+  3: 'PART – III : Answer the following questions',
+  5: 'PART – IV : Answer the following questions',
+};
+
 export const PrintSheetContent: React.FC<PrintSheetProps> = ({
   title,
   questions,
@@ -41,8 +48,11 @@ export const PrintSheetContent: React.FC<PrintSheetProps> = ({
 
   const medium: Medium = examMeta?.medium ?? 'ta';
   const subject: Subject = examMeta?.subject ?? 'cs';
+  const standard = examMeta?.standard ?? '11';
   const isEn = medium === 'en';
   const isCa = subject === 'ca';
+  const stdEn = standard === '12' ? '12th Standard' : '11th Standard';
+  const stdTa = standard === '12' ? '12ஆம் வகுப்பு' : '11ஆம் வகுப்பு';
   const totalMarks = questions.reduce((sum, q) => sum + q.marks, 0);
   const grouped = Boolean(examMeta?.groupedByPart);
 
@@ -65,6 +75,31 @@ export const PrintSheetContent: React.FC<PrintSheetProps> = ({
           <DiagramRenderer diagramId={q.questionDiagram} medium={medium} />
         </div>
       )}
+
+      {q.questionTables?.map((tbl, tIdx) => (
+        <table key={tIdx} className="w-full border border-slate-400 text-xs mt-1.5">
+          <thead>
+            <tr className="bg-slate-100">
+              {tbl.headers.map((h, hi) => (
+                <th key={hi} className="border border-slate-400 px-2 py-1 text-left">
+                  {h}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {tbl.rows.map((row, ri) => (
+              <tr key={ri}>
+                {row.map((cell, ci) => (
+                  <td key={ci} className="border border-slate-400 px-2 py-1 whitespace-pre-line">
+                    {cell}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ))}
 
       {q.questionAfter && (
         <div className="mt-1 font-bold text-sm text-slate-900 whitespace-pre-line">
@@ -197,11 +232,11 @@ export const PrintSheetContent: React.FC<PrintSheetProps> = ({
         <div className={`${grouped ? 'text-center' : ''} text-xs font-bold text-slate-600`}>
           {isCa
             ? isEn
-              ? '11th Standard · Computer Applications · English Medium (Samacheer Kalvi 2026–2027)'
-              : '11ஆம் வகுப்பு · கணினி பயன்பாடுகள் · தமிழ் வழி (சமச்சீர் கல்வி 2026–2027)'
+              ? `${stdEn} · Computer Applications · English Medium (Samacheer Kalvi 2026–2027)`
+              : `${stdTa} · கணினி பயன்பாடுகள் · தமிழ் வழி (சமச்சீர் கல்வி 2026–2027)`
             : isEn
-              ? '11th Standard · Computer Science · English Medium (Samacheer Kalvi 2026–2027)'
-              : '11ஆம் வகுப்பு · கணினி அறிவியல் · தமிழ் வழி (சமச்சீர் கல்வி 2026–2027)'}
+              ? `${stdEn} · Computer Science · English Medium (Samacheer Kalvi 2026–2027)`
+              : `${stdTa} · கணினி அறிவியல் · தமிழ் வழி (சமச்சீர் கல்வி 2026–2027)`}
         </div>
         <h1 className={`${grouped ? 'text-center' : ''} text-xl font-extrabold text-slate-900 mt-1`}>
           {examMeta?.examTitle || title}
@@ -246,7 +281,11 @@ export const PrintSheetContent: React.FC<PrintSheetProps> = ({
               <section key={mark} className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700 pb-1">
                   <h2 className="text-sm font-extrabold text-slate-900">
-                    {isEn && isCa ? PART_PRINT_TITLES_CA_EN[mark] : PART_PRINT_TITLES[medium][mark]}
+                    {isEn && isCa
+                      ? PART_PRINT_TITLES_CA_EN[mark]
+                      : isEn && standard === '12'
+                        ? PART_PRINT_TITLES_CS12_EN[mark]
+                        : PART_PRINT_TITLES[medium][mark]}
                   </h2>
                   <span className="text-xs font-bold text-slate-800">
                     ({partQs.length} × {mark} = {partTotal} {isEn ? 'Marks' : 'மதிப்பெண்கள்'})

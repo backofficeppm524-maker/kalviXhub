@@ -9,7 +9,7 @@ import {
   EyeOff,
   XCircle,
 } from 'lucide-react';
-import { MarkCategory, Medium, Question, QuestionSource, Subject, TableBlock } from '../types/cs';
+import { MarkCategory, Medium, Question, QuestionSource, StandardLevel, Subject, TableBlock } from '../types/cs';
 import { DiagramRenderer } from './DiagramRenderer';
 
 interface QuestionCardProps {
@@ -19,6 +19,7 @@ interface QuestionCardProps {
   isBookmarked: boolean;
   isCompleted: boolean;
   defaultShowAnswer?: boolean;
+  standard?: StandardLevel;
   medium?: Medium;
   subject?: Subject;
   selectedMcqIndex?: number | null;
@@ -118,6 +119,7 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
   isBookmarked,
   isCompleted,
   defaultShowAnswer = false,
+  standard = '11',
   medium = 'ta',
   subject = 'cs',
   selectedMcqIndex = null,
@@ -132,6 +134,7 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
   lessonTitle,
 }) => {
   const isEn = medium === 'en';
+  const isCs12En = standard === '12' && subject === 'cs' && isEn;
   const [showAnswer, setShowAnswer] = useState<boolean>(defaultShowAnswer);
   const [localSelectedOption, setLocalSelectedOption] = useState<number | null>(selectedMcqIndex);
 
@@ -233,14 +236,22 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
                 </>
               )}
               <span className="tabular-nums font-semibold text-slate-700 dark:text-slate-300">
-                {isEn ? (subject === 'ca' ? style.labelEnCa : style.labelEn) : style.labelTa}
+                {isEn
+                  ? subject === 'ca' || isCs12En
+                    ? style.labelEnCa
+                    : style.labelEn
+                  : style.labelTa}
               </span>
               <span aria-hidden="true">·</span>
               <span>{SOURCE_LABELS[medium][question.source]}</span>
               {question.oneMarkType && (
                 <>
                   <span aria-hidden="true">·</span>
-                  <span>{ONE_MARK_TYPE_LABELS[medium][question.oneMarkType] || ONE_MARK_TYPE_LABELS[medium].mcq}</span>
+                  <span>
+                    {isCs12En && question.oneMarkType === 'mcq'
+                      ? 'Choose the best answer'
+                      : ONE_MARK_TYPE_LABELS[medium][question.oneMarkType] || ONE_MARK_TYPE_LABELS[medium].mcq}
+                  </span>
                 </>
               )}
             </div>
@@ -261,6 +272,10 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
             {question.questionDiagram && (
               <DiagramRenderer diagramId={question.questionDiagram} medium={medium} />
             )}
+
+            {/* Optional Question Tables */}
+            {question.questionTables &&
+              question.questionTables.map((table, idx) => renderTable(table, idx))}
 
             {/* Optional Question Continuation Text */}
             {question.questionAfter && (

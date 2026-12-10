@@ -4,6 +4,8 @@ import {
   BookOpen,
   CheckCircle2,
   Eye,
+  FileDown,
+  GraduationCap,
   Languages,
   Moon,
   RotateCcw,
@@ -11,57 +13,96 @@ import {
   Trash2,
   Type,
 } from 'lucide-react';
-import { LessonMeta, MarkCategory, Medium, MockTestResult, Question, Subject } from '../types/cs';
+import {
+  LessonMeta,
+  MarkCategory,
+  Medium,
+  MockTestResult,
+  Question,
+  StandardLevel,
+  Subject,
+} from '../types/cs';
+import { ReportCardModal } from './ReportCardModal';
 
 interface ProgressViewProps {
   allQuestions: Question[];
   lessonsMeta: LessonMeta[];
+  standard: StandardLevel;
   medium: Medium;
   subject: Subject;
   completedIds: Set<string>;
   bookmarkedIds: Set<string>;
   testHistory: MockTestResult[];
   onOpenLesson: (lessonId: number) => void;
+  onReportModalChange?: (open: boolean) => void;
 }
 
 export const ProgressView: React.FC<ProgressViewProps> = ({
   allQuestions,
   lessonsMeta,
+  standard,
   medium,
   subject,
   completedIds,
   bookmarkedIds,
   testHistory,
   onOpenLesson,
+  onReportModalChange,
 }) => {
+  const [reportModalOpen, setReportModalOpen] = useState(false);
   const isEn = medium === 'en';
   const isCa = subject === 'ca';
+  const stdEn = standard === '12' ? '12th Standard' : '11th Standard';
+  const stdTa = standard === '12' ? '12ஆம் வகுப்பு' : '11ஆம் வகுப்பு';
   const activeQuestionIds = new Set(allQuestions.map((q) => q.id));
   const total = allQuestions.length;
   const done = allQuestions.filter((q) => completedIds.has(q.id)).length;
   const activeBookmarkCount = [...bookmarkedIds].filter((id) => activeQuestionIds.has(id)).length;
+  const filteredHistory = testHistory.filter((item) => (item.standard ?? '11') === standard);
   const overallPct = total > 0 ? Math.round((done / total) * 100) : 0;
+  const avgTestPct =
+    filteredHistory.length > 0
+      ? Math.round(
+          filteredHistory.reduce((acc, item) => acc + item.percentage, 0) / filteredHistory.length
+        )
+      : null;
+
+  const setReportOpen = (open: boolean) => {
+    setReportModalOpen(open);
+    onReportModalChange?.(open);
+  };
 
   return (
     <div className="space-y-6">
-      <section className="rounded-3xl bg-gradient-to-r from-[#1e1b4b] via-[#0f766e] to-[#059669] text-white px-6 py-7 shadow-md">
-        <div className="text-xs font-bold text-amber-300 mb-1">
-          {isCa
-            ? isEn
-              ? 'Computer Applications · Learning Analytics · 2026–2027'
-              : 'கணினி பயன்பாடுகள் · கற்றல் பகுப்பாய்வு · 2026–2027'
-            : isEn
-              ? 'Computer Science · Learning Analytics · 2026–2027'
-              : 'கணினி அறிவியல் · கற்றல் பகுப்பாய்வு · 2026–2027'}
+      <section className="rounded-3xl bg-gradient-to-r from-[#1e1b4b] via-[#0f766e] to-[#059669] text-white px-6 py-7 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <div className="text-xs font-bold text-amber-300 mb-1">
+            {isCa
+              ? isEn
+                ? `${stdEn} · Computer Applications · Learning Analytics · 2026–2027`
+                : `${stdTa} · கணினி பயன்பாடுகள் · கற்றல் பகுப்பாய்வு · 2026–2027`
+              : isEn
+                ? `${stdEn} · Computer Science · Learning Analytics · 2026–2027`
+                : `${stdTa} · கணினி அறிவியல் · கற்றல் பகுப்பாய்வு · 2026–2027`}
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+            {isEn ? 'My Progress' : 'எனது முன்னேற்றம் (My Progress)'}
+          </h1>
+          <p className="text-sm sm:text-base text-emerald-100 mt-1">
+            {isEn
+              ? 'Track your chapter-wise and section-wise learning progress.'
+              : 'பாடம் வாரியாகவும் மதிப்பெண் வாரியாகவும் உங்கள் கற்றல் முன்னேற்றத்தைக் கண்காணிக்கவும்.'}
+          </p>
         </div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-          {isEn ? 'My Progress' : 'எனது முன்னேற்றம் (My Progress)'}
-        </h1>
-        <p className="text-sm sm:text-base text-emerald-100 mt-1">
-          {isEn
-            ? 'Track your chapter-wise and section-wise learning progress.'
-            : 'பாடம் வாரியாகவும் மதிப்பெண் வாரியாகவும் உங்கள் கற்றல் முன்னேற்றத்தைக் கண்காணிக்கவும்.'}
-        </p>
+
+        <button
+          type="button"
+          onClick={() => setReportOpen(true)}
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white text-slate-900 hover:bg-emerald-50 text-xs sm:text-sm font-extrabold shadow-xs transition-colors min-h-[42px] whitespace-nowrap shrink-0 self-start sm:self-center"
+        >
+          <FileDown className="w-4 h-4 text-emerald-700 shrink-0" />
+          <span>{isEn ? 'Export PDF Report Card' : 'அறிக்கை PDF பதிவிறக்கு'}</span>
+        </button>
       </section>
 
       {/* Summary Stats */}
@@ -97,10 +138,16 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
             {isEn ? 'Mock Tests Completed' : 'எழுதிய மாதிரித் தேர்வுகள்'}
           </div>
           <div className="text-3xl font-extrabold font-mono tabular-nums text-violet-600 dark:text-violet-400 mt-1">
-            {testHistory.length}
+            {filteredHistory.length}
           </div>
-          <div className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            {isEn ? 'Self-evaluation practice tests' : 'சுய மதிப்பீட்டுப் பயிற்சிகள்'}
+          <div className="text-xs text-slate-500 dark:text-slate-400 mt-1 tabular-nums">
+            {avgTestPct !== null
+              ? isEn
+                ? `Avg score: ${avgTestPct}%`
+                : `சராசரி மதிப்பெண்: ${avgTestPct}%`
+              : isEn
+                ? 'Self-evaluation practice tests'
+                : 'சுய மதிப்பீட்டுப் பயிற்சிகள்'}
           </div>
         </div>
       </div>
@@ -122,7 +169,7 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
               5: 'bg-pink-600',
             };
             const partNames: Record<MarkCategory, string> = isEn
-              ? isCa
+              ? isCa || standard === '12'
                 ? {
                     1: 'PART – I (1M)',
                     2: 'PART – II (2M)',
@@ -205,14 +252,25 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
 
       {/* Mock Test History */}
       <section className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-4">
-        <div className="flex items-center gap-2">
-          <Award className="w-5 h-5 text-amber-500" />
-          <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
-            {isEn ? 'Mock Test History' : 'மாதிரித் தேர்வு வரலாறு'}
-          </h2>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <Award className="w-5 h-5 text-amber-500" />
+            <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
+              {isEn ? 'Mock Test History' : 'மாதிரித் தேர்வு வரலாறு'}
+            </h2>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setReportOpen(true)}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-bold text-slate-800 dark:text-slate-100 min-h-[36px] whitespace-nowrap shrink-0"
+          >
+            <FileDown className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+            <span>{isEn ? 'Printable Report Card (PDF)' : 'அறிக்கை அச்சிடு / PDF'}</span>
+          </button>
         </div>
 
-        {testHistory.length === 0 ? (
+        {filteredHistory.length === 0 ? (
           <p className="text-sm text-slate-500 dark:text-slate-400">
             {isEn
               ? 'You have not taken a mock test yet. Start practicing in the “Mock Test” section!'
@@ -231,7 +289,7 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
                 </tr>
               </thead>
               <tbody>
-                {testHistory.map((item) => (
+                {filteredHistory.map((item) => (
                   <tr
                     key={item.id}
                     className="border-b last:border-b-0 border-slate-100 dark:border-slate-800"
@@ -270,11 +328,26 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
           </div>
         )}
       </section>
+
+      <ReportCardModal
+        isOpen={reportModalOpen}
+        onClose={() => setReportOpen(false)}
+        standard={standard}
+        medium={medium}
+        subject={subject}
+        allQuestions={allQuestions}
+        lessonsMeta={lessonsMeta}
+        completedIds={completedIds}
+        bookmarkedIds={bookmarkedIds}
+        testHistory={testHistory}
+      />
     </div>
   );
 };
 
 interface SettingsViewProps {
+  standard: StandardLevel;
+  onChangeStandard: (standard: StandardLevel) => void;
   medium: Medium;
   onChangeMedium: (medium: Medium) => void;
   subject: Subject;
@@ -289,6 +362,8 @@ interface SettingsViewProps {
 }
 
 export const SettingsView: React.FC<SettingsViewProps> = ({
+  standard,
+  onChangeStandard,
   medium,
   onChangeMedium,
   subject,
@@ -302,6 +377,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   onResetAllProgress,
 }) => {
   const isEn = medium === 'en';
+  const stdEn = standard === '12' ? '12th Standard' : '11th Standard';
+  const stdTa = standard === '12' ? '12ஆம் வகுப்பு' : '11ஆம் வகுப்பு';
   const [confirmReset, setConfirmReset] = useState(false);
 
   return (
@@ -315,19 +392,60 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         </h1>
         <p className="text-sm sm:text-base text-indigo-100 mt-1">
           {isEn
-            ? 'Manage subject, medium, theme, font size, and saved learning progress.'
-            : 'பாடப்பிரிவு, மொழி வழி, திரை நிறம், எழுத்து அளவு மற்றும் கற்றல் தரவுகளை நிர்வகிக்கவும்.'}
+            ? 'Manage class, subject, medium, theme, font size, and saved learning progress.'
+            : 'வகுப்பு, பாடப்பிரிவு, மொழி வழி, திரை நிறம், எழுத்து அளவு மற்றும் கற்றல் தரவுகளை நிர்வகிக்கவும்.'}
         </p>
       </section>
 
       <section className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800 shadow-xs">
+        {/* Class / Standard Switcher */}
+        <div className="p-5 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <GraduationCap className="w-5 h-5 text-emerald-600 dark:text-emerald-400 mt-0.5" />
+            <div>
+              <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
+                {isEn ? 'Class / Standard Selection' : 'வகுப்பு தேர்வு (Class / Standard)'}
+              </h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                {isEn
+                  ? 'Switch between 11th Standard and 12th Standard syllabus.'
+                  : '11ஆம் வகுப்பு மற்றும் 12ஆம் வகுப்பு பாடத்திட்டங்களுக்கு இடையே மாறவும்.'}
+              </p>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => onChangeStandard('11')}
+              className={`px-4 py-2 rounded-xl text-xs font-bold border min-h-[40px] whitespace-nowrap shrink-0 ${
+                standard === '11'
+                  ? 'bg-emerald-600 border-emerald-600 text-white'
+                  : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'
+              }`}
+            >
+              {isEn ? '11th Standard' : '11ஆம் வகுப்பு'}
+            </button>
+            <button
+              type="button"
+              onClick={() => onChangeStandard('12')}
+              className={`px-4 py-2 rounded-xl text-xs font-bold border min-h-[40px] whitespace-nowrap shrink-0 ${
+                standard === '12'
+                  ? 'bg-emerald-600 border-emerald-600 text-white'
+                  : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'
+              }`}
+            >
+              {isEn ? '12th Standard' : '12ஆம் வகுப்பு'}
+            </button>
+          </div>
+        </div>
+
         {/* Subject Switcher */}
         <div className="p-5 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-start gap-3">
             <BookOpen className="w-5 h-5 text-violet-600 dark:text-violet-400 mt-0.5" />
             <div>
               <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
-                {isEn ? 'Subject Selection (11th Standard)' : 'பாடப்பிரிவு தேர்வு (11ஆம் வகுப்பு)'}
+                {isEn ? `Subject Selection (${stdEn})` : `பாடப்பிரிவு தேர்வு (${stdTa})`}
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
                 {isEn

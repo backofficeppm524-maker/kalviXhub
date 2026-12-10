@@ -1,6 +1,14 @@
 import React, { useMemo, useState } from 'react';
 import { Bookmark, Download, Printer, Search } from 'lucide-react';
-import { LessonMeta, MarkCategory, Medium, PrintExamMeta, Question, Subject } from '../types/cs';
+import {
+  LessonMeta,
+  MarkCategory,
+  Medium,
+  PrintExamMeta,
+  Question,
+  StandardLevel,
+  Subject,
+} from '../types/cs';
 import { PrintModalAction } from './PrintPreviewModal';
 import { QuestionCard } from './QuestionCard';
 
@@ -14,8 +22,10 @@ interface QuestionBankViewProps {
   bookmarkedIds: Set<string>;
   completedIds: Set<string>;
   defaultShowAnswer: boolean;
+  standard: StandardLevel;
   medium: Medium;
   subject: Subject;
+  onChangeStandard: (standard: StandardLevel) => void;
   onChangeMedium: (medium: Medium) => void;
   onChangeSubject: (subject: Subject) => void;
   onToggleBookmark: (id: string) => void;
@@ -39,8 +49,10 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
   bookmarkedIds,
   completedIds,
   defaultShowAnswer,
+  standard,
   medium,
   subject,
+  onChangeStandard,
   onChangeMedium,
   onChangeSubject,
   onToggleBookmark,
@@ -49,6 +61,8 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
 }) => {
   const isEn = medium === 'en';
   const isCa = subject === 'ca';
+  const stdEn = standard === '12' ? '12th Standard' : '11th Standard';
+  const stdTa = standard === '12' ? '12ஆம் வகுப்பு' : '11ஆம் வகுப்பு';
   const [lessonFilter, setLessonFilter] = useState<number | 'all'>('all');
   const [marksFilter, setMarksFilter] = useState<MarkCategory | 'all'>(fixedMarks ?? 'all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -87,11 +101,11 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
         <div className="text-xs font-bold text-amber-300 mb-1">
           {isCa
             ? isEn
-              ? '11th Standard · Computer Applications · English Medium'
-              : '11ஆம் வகுப்பு · கணினி பயன்பாடுகள் · தமிழ் வழி'
+              ? `${stdEn} · Computer Applications · English Medium`
+              : `${stdTa} · கணினி பயன்பாடுகள் · தமிழ் வழி`
             : isEn
-              ? '11th Standard · Computer Science · English Medium'
-              : '11ஆம் வகுப்பு · கணினி அறிவியல் · தமிழ் வழி'}
+              ? `${stdEn} · Computer Science · English Medium`
+              : `${stdTa} · கணினி அறிவியல் · தமிழ் வழி`}
         </div>
         <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">{title}</h1>
         <p className="text-sm sm:text-base text-indigo-100 mt-1">{subtitle}</p>
@@ -152,29 +166,35 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                 aria-label={isEn ? 'Select section' : 'மதிப்பெண் தேர்வு'}
                 className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-violet-500 min-h-[42px]"
               >
-                <option value="all">{isEn ? (isCa ? 'All Parts' : 'All Sections') : 'அனைத்துப் பகுதிகளும்'}</option>
+                <option value="all">{isEn ? (isCa || standard === '12' ? 'All Parts' : 'All Sections') : 'அனைத்துப் பகுதிகளும்'}</option>
                 <option value={1}>
-                  {isEn ? (isCa ? 'PART – I (1 Mark)' : 'SECTION – A (1 Mark)') : 'பகுதி - அ (1 மதிப்பெண்)'}
+                  {isEn ? (isCa || standard === '12' ? 'PART – I (1 Mark)' : 'SECTION – A (1 Mark)') : 'பகுதி - அ (1 மதிப்பெண்)'}
                 </option>
                 <option value={2}>
                   {isEn
                     ? isCa
                       ? 'PART – II : Very Short Answers'
-                      : 'SECTION – B : Very Short Answers'
+                      : standard === '12'
+                        ? 'PART – II : Answer the following (2M)'
+                        : 'SECTION – B : Very Short Answers'
                     : 'பகுதி - ஆ : குறு வினாக்கள்'}
                 </option>
                 <option value={3}>
                   {isEn
                     ? isCa
                       ? 'PART – III : Short Answers'
-                      : 'SECTION – C : Short Answers'
+                      : standard === '12'
+                        ? 'PART – III : Answer the following (3M)'
+                        : 'SECTION – C : Short Answers'
                     : 'பகுதி - இ : சிறு வினாக்கள்'}
                 </option>
                 <option value={5}>
                   {isEn
                     ? isCa
                       ? 'PART – IV : Explain in detail'
-                      : 'SECTION – D : Explain in detail'
+                      : standard === '12'
+                        ? 'PART – IV : Answer the following (5M)'
+                        : 'SECTION – D : Explain in detail'
                     : 'பகுதி - ஈ : நெடு வினாக்கள்'}
                 </option>
               </select>
@@ -236,7 +256,9 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
           )}
           <p className="text-base font-bold text-slate-800 dark:text-slate-100">
             {allQuestions.length === 0 && !onlyBookmarks
-              ? 'Computer Applications (English Medium) questions are not yet available.'
+              ? isEn
+                ? `${stdEn} ${isCa ? 'Computer Applications' : 'Computer Science'} (English Medium) questions are not yet available.`
+                : `${stdTa} ${isCa ? 'கணினி பயன்பாடுகள்' : 'கணினி அறிவியல்'} (தமிழ் வழி) வினாக்கள் இன்னும் சேர்க்கப்படவில்லை.`
               : onlyBookmarks
                 ? isEn
                   ? 'You have not bookmarked any questions yet.'
@@ -247,7 +269,11 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
           </p>
           <p className="text-xs text-slate-500 dark:text-slate-400">
             {allQuestions.length === 0 && !onlyBookmarks
-              ? 'Switch to Tamil Medium (தமிழ் வழி) for 11th Computer Applications or switch to Computer Science for English Medium.'
+              ? standard === '12'
+                ? isEn
+                  ? '12th Standard currently includes Computer Science (English & Tamil Medium – Lessons 1–16).'
+                  : '12ஆம் வகுப்பில் தற்போது கணினி அறிவியல் (தமிழ் மற்றும் ஆங்கில வழி – பாடங்கள் 1–16) முழுமையாக உள்ளது.'
+                : 'Switch to Tamil Medium or English Medium for 11th Standard.'
               : onlyBookmarks
                 ? isEn
                   ? 'Tap the Bookmark icon on the top-right corner of any question card to save it here.'
@@ -258,20 +284,37 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
           </p>
           {allQuestions.length === 0 && !onlyBookmarks && (
             <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+              {standard === '12' && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onChangeSubject('cs');
+                    onChangeMedium('en');
+                  }}
+                  className="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-bold whitespace-nowrap"
+                >
+                  12th CS (English Medium)
+                </button>
+              )}
               <button
                 type="button"
-                onClick={() => onChangeMedium('ta')}
+                onClick={() => {
+                  onChangeSubject('cs');
+                  onChangeMedium('ta');
+                }}
                 className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold whitespace-nowrap"
               >
-                Switch to தமிழ் வழி (CA)
+                {standard === '12' ? '12th CS (தமிழ் வழி)' : '11th CS (தமிழ் வழி)'}
               </button>
-              <button
-                type="button"
-                onClick={() => onChangeSubject('cs')}
-                className="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold whitespace-nowrap"
-              >
-                Switch to Computer Science (EN)
-              </button>
+              {standard === '12' && (
+                <button
+                  type="button"
+                  onClick={() => onChangeStandard('11')}
+                  className="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold whitespace-nowrap"
+                >
+                  {isEn ? 'Switch to 11th Standard' : '11ஆம் வகுப்புக்கு மாறு'}
+                </button>
+              )}
             </div>
           )}
         </div>
@@ -285,6 +328,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
               isBookmarked={bookmarkedIds.has(q.id)}
               isCompleted={completedIds.has(q.id)}
               defaultShowAnswer={defaultShowAnswer}
+              standard={standard}
               medium={medium}
               subject={subject}
               selectedMcqIndex={mcqAnswers[q.id] ?? null}

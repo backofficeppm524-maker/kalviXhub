@@ -1,6 +1,6 @@
 {
   "name": "11th Computer Science – தமிழ் வழி",
-  "description": "11th Standard Computer Science Tamil Medium (Tamil Nadu State Board Samacheer Kalvi) Interactive Learning Portal for Lessons 1 to 18.",
+  "description": "11th & 12th Standard Computer Science and Computer Applications (Tamil Nadu State Board Samacheer Kalvi) Interactive Learning Portal & Question Paper Generator.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
