@@ -8,6 +8,7 @@ import {
   FileSpreadsheet,
   FileText,
   Home,
+  Info,
   Layers,
   ListChecks,
   Settings,
@@ -87,6 +88,7 @@ const MENU_ITEMS: {
   },
   { route: 'bookmarks', labelTa: 'முக்கிய வினாக்கள்', labelEn: 'Bookmarks', icon: Bookmark },
   { route: 'progress', labelTa: 'எனது முன்னேற்றம்', labelEn: 'My Progress', icon: BarChart3 },
+  { route: 'about', labelTa: 'செயலி பற்றி', labelEn: 'About', icon: Info },
   { route: 'settings', labelTa: 'அமைப்புகள்', labelEn: 'Settings', icon: Settings },
 ];
 

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Award, Menu, Moon, Sun } from 'lucide-react';
+import { AboutView } from './components/AboutView';
 import { CustomQuestionPaperView } from './components/CustomQuestionPaperView';
 import { DashboardView } from './components/DashboardView';
 import { LessonDetailView } from './components/LessonDetailView';
@@ -629,6 +630,8 @@ export default function App() {
                 onOpenLesson={(id) => handleOpenLesson(id, 'all')}
               />
             )}
+
+            {route === 'about' && <AboutView medium={medium} />}
 
             {route === 'settings' && (
               <SettingsView

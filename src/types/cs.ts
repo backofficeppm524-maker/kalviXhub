@@ -157,4 +157,5 @@ export type NavRoute =
   | 'mock_test'
   | 'bookmarks'
   | 'progress'
+  | 'about'
   | 'settings';
