@@ -89,9 +89,17 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       <section className="rounded-3xl overflow-hidden shadow-md border border-indigo-900/20">
         <div className="bg-gradient-to-r from-[#1e1b4b] via-[#581c87] to-[#9d174d] text-white px-6 py-8 sm:px-10 sm:py-10">
           <div className="max-w-4xl mx-auto text-center space-y-2.5">
-            <h1 className="text-3xl sm:text-5xl font-black tracking-[0.14em] uppercase text-white">
-              KALVIX HUB
-            </h1>
+            <div className="flex flex-col items-center justify-center gap-3.5">
+              <img
+                src="/assets/aistudio/KalviX_Hub_Education_Emblem_5c6d4810.png"
+                alt="KalviX Hub Logo"
+                referrerPolicy="no-referrer"
+                className="w-36 h-36 sm:w-44 sm:h-44 rounded-full object-cover bg-white shadow-xl ring-4 ring-white/35 shrink-0"
+              />
+              <h1 className="text-3xl sm:text-5xl font-black tracking-wide text-white">
+                KalviX Hub
+              </h1>
+            </div>
             <p className="text-sm sm:text-base font-bold text-cyan-200 tracking-wide">
               {isEn
                 ? 'Learn Smart! Think Smart! Achieve More!'

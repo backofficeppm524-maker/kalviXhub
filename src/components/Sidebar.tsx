@@ -113,29 +113,37 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const content = (
     <div className="flex flex-col h-full bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800">
       {/* Brand Header */}
-      <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+      <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-start justify-between gap-2">
         <button
           type="button"
           onClick={() => {
             onNavigate('dashboard');
             onCloseMobile();
           }}
-          className="text-left focus-visible:outline-none space-y-0.5"
+          className="flex-1 flex flex-col items-center text-center focus-visible:outline-none min-w-0"
         >
-          <div className="text-xl font-black tracking-wider text-slate-900 dark:text-white">
-            KALVIX HUB
-          </div>
-          <div className="text-[11px] font-bold text-violet-700 dark:text-violet-400">
-            {isEn ? '11th Standard · English Medium' : '11ஆம் வகுப்பு · தமிழ் வழி'}
-          </div>
-          <div className="text-xs font-semibold text-slate-600 dark:text-slate-300">
-            {isCa
-              ? isEn
-                ? 'Computer Applications'
-                : 'கணினி பயன்பாடுகள்'
-              : isEn
-                ? 'Computer Science'
-                : 'கணினி அறிவியல்'}
+          <img
+            src="/assets/aistudio/KalviX_Hub_Education_Emblem_5c6d4810.png"
+            alt="KalviX Hub Logo"
+            referrerPolicy="no-referrer"
+            className="w-24 h-24 sm:w-28 sm:h-28 rounded-full object-cover bg-white shadow-md ring-2 ring-violet-200 dark:ring-slate-700 shrink-0 mb-2.5"
+          />
+          <div className="space-y-0.5 min-w-0">
+            <div className="text-xl font-black tracking-wide text-slate-900 dark:text-white leading-tight">
+              KalviX Hub
+            </div>
+            <div className="text-[11px] font-bold text-violet-700 dark:text-violet-400">
+              {isEn ? '11th Standard · English Medium' : '11ஆம் வகுப்பு · தமிழ் வழி'}
+            </div>
+            <div className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+              {isCa
+                ? isEn
+                  ? 'Computer Applications'
+                  : 'கணினி பயன்பாடுகள்'
+                : isEn
+                  ? 'Computer Science'
+                  : 'கணினி அறிவியல்'}
+            </div>
           </div>
         </button>
         <button

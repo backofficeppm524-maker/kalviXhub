@@ -143,11 +143,11 @@ export default function App() {
     document.title =
       subject === 'ca'
         ? medium === 'en'
-          ? 'KALVIX HUB – 11th Computer Applications (English Medium)'
-          : 'KALVIX HUB – 11th Computer Applications (தமிழ் வழி)'
+          ? 'KalviX Hub – 11th Computer Applications (English Medium)'
+          : 'KalviX Hub – 11th Computer Applications (தமிழ் வழி)'
         : medium === 'en'
-          ? 'KALVIX HUB – 11th Computer Science (English Medium)'
-          : 'KALVIX HUB – 11th Computer Science (தமிழ் வழி)';
+          ? 'KalviX Hub – 11th Computer Science (English Medium)'
+          : 'KalviX Hub – 11th Computer Science (தமிழ் வழி)';
     try {
       localStorage.setItem(STORAGE_KEYS.medium, medium);
       localStorage.setItem(STORAGE_KEYS.subject, subject);
@@ -306,8 +306,8 @@ export default function App() {
                 onClick={() => handleNavigate('dashboard')}
                 className="flex items-center gap-2 text-left whitespace-nowrap shrink-0"
               >
-                <span className="text-base sm:text-lg font-black tracking-wider text-violet-700 dark:text-violet-400">
-                  KALVIX HUB
+                <span className="text-base sm:text-lg font-black tracking-wide text-violet-700 dark:text-violet-400">
+                  KalviX Hub
                 </span>
                 <span className="hidden sm:inline md:hidden 2xl:inline text-xs sm:text-sm font-bold text-slate-500 dark:text-slate-400">
                   · {isCa ? (isEn ? '11th CA · English' : '11th CA · தமிழ் வழி') : isEn ? '11th CS · English' : '11th CS · தமிழ் வழி'}
@@ -653,7 +653,7 @@ export default function App() {
           {/* Quiet Footer */}
           <footer className="border-t border-slate-200 dark:border-slate-800 px-6 py-4 text-center text-xs text-slate-500 dark:text-slate-400 space-y-1">
             <div className="font-bold text-slate-700 dark:text-slate-300">
-              KALVIX HUB ·{' '}
+              KalviX Hub ·{' '}
               {isEn
                 ? 'Learn Smart! Think Smart! Achieve More!'
                 : 'கற்று உயர்வோம்! சிந்தித்து வளர்வோம்! சாதித்து வெல்வோம்!'}
