@@ -349,7 +349,7 @@ export default function App() {
 
             {/* Zone 2: Concise Single-line Nav Links */}
             <nav
-              className="hidden md:flex items-center gap-3.5 lg:gap-4 xl:gap-6 text-xs xl:text-sm font-semibold text-slate-600 dark:text-slate-300 shrink-0"
+              className="hidden md:flex items-center gap-3 lg:gap-4 xl:gap-5 text-xs xl:text-sm font-semibold text-slate-600 dark:text-slate-300 shrink-0"
               aria-label={isEn ? 'Quick Links' : 'விரைவு இணைப்புகள்'}
             >
               <button
@@ -391,6 +391,15 @@ export default function App() {
                 }`}
               >
                 {isEn ? 'Progress' : 'முன்னேற்றம்'}
+              </button>
+              <button
+                type="button"
+                onClick={() => handleNavigate('about')}
+                className={`whitespace-nowrap shrink-0 transition-colors hover:text-slate-900 dark:hover:text-white ${
+                  route === 'about' ? 'text-violet-700 dark:text-violet-400 underline underline-offset-4' : ''
+                }`}
+              >
+                {isEn ? 'About' : 'செயலி பற்றி'}
               </button>
             </nav>
 
