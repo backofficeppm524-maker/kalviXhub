@@ -330,8 +330,8 @@ const ReportSheetContent: React.FC<ReportSheetContentProps> = ({
           </div>
           <p>
             {isEn
-              ? `Review ${metrics.lowestChapter.label} (${metrics.lowestChapter.pct}% completed) using the Quick-Revision Summary and attempt a 1-Mark Mock Test.`
-              : `${metrics.lowestChapter.label} (${metrics.lowestChapter.pct}% நிறைவு) பாடத்தின் விரைவு மீள்பார்வையைப் படித்து மாதிரித் தேர்வு எழுதவும்.`}
+              ? `Review ${metrics.lowestChapter.label} (${metrics.lowestChapter.pct}% completed) book-back questions and attempt a 1-Mark Mock Test.`
+              : `${metrics.lowestChapter.label} (${metrics.lowestChapter.pct}% நிறைவு) பாடத்தின் பாடநூல் வினாக்களைப் படித்து 1-மதிப்பெண் மாதிரித் தேர்வு எழுதவும்.`}
           </p>
         </div>
       )}

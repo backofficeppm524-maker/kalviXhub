@@ -196,6 +196,58 @@ const PART_INFO_CS12_EN: Record<
   },
 };
 
+const PART_INFO_CA12_EN: Record<
+  MarkCategory,
+  { label: string; shortLabel: string; accentClass: string }
+> = {
+  1: {
+    label: 'PART – I : Choose the best answer',
+    shortLabel: 'PART – I (1M)',
+    accentClass: 'text-violet-700 dark:text-violet-300',
+  },
+  2: {
+    label: 'PART – II : Short Answers',
+    shortLabel: 'PART – II (2M)',
+    accentClass: 'text-blue-700 dark:text-blue-300',
+  },
+  3: {
+    label: 'PART – III : Explain in Brief Answer',
+    shortLabel: 'PART – III (3M)',
+    accentClass: 'text-emerald-700 dark:text-emerald-300',
+  },
+  5: {
+    label: 'PART – IV : Explain in detail',
+    shortLabel: 'PART – IV (5M)',
+    accentClass: 'text-pink-700 dark:text-pink-300',
+  },
+};
+
+const PART_INFO_CA12_TA: Record<
+  MarkCategory,
+  { label: string; shortLabel: string; accentClass: string }
+> = {
+  1: {
+    label: 'பகுதி - அ : I. சரியான விடையைத் தேர்ந்தெடுத்து எழுதுக (1 மதிப்பெண்)',
+    shortLabel: 'பகுதி - அ : I (1 ம.)',
+    accentClass: 'text-violet-700 dark:text-violet-300',
+  },
+  2: {
+    label: 'பகுதி - ஆ : II. மூன்று வரிகளில் விடையளிக்கவும் (2 மதிப்பெண்கள்)',
+    shortLabel: 'பகுதி - ஆ : II (2 ம.)',
+    accentClass: 'text-blue-700 dark:text-blue-300',
+  },
+  3: {
+    label: 'பகுதி - இ : III. ஒரு பத்தியளவில் விடையளிக்கவும் (3 மதிப்பெண்கள்)',
+    shortLabel: 'பகுதி - இ : III (3 ம.)',
+    accentClass: 'text-emerald-700 dark:text-emerald-300',
+  },
+  5: {
+    label: 'பகுதி - ஈ : IV. ஒரு பக்க அளவில் விடையளிக்கவும் (5 மதிப்பெண்கள்)',
+    shortLabel: 'பகுதி - ஈ : IV (5 ம.)',
+    accentClass: 'text-pink-700 dark:text-pink-300',
+  },
+};
+
 function shuffleArray<T>(items: T[]): T[] {
   const arr = [...items];
   for (let i = arr.length - 1; i > 0; i--) {
@@ -281,6 +333,8 @@ export const CustomQuestionPaperView: React.FC<CustomQuestionPaperViewProps> = (
 }) => {
   const isEn = medium === 'en';
   const isCa = subject === 'ca';
+  const isCa12En = standard === '12' && isCa && isEn;
+  const isCa12Ta = standard === '12' && isCa && !isEn;
   const stdEn = standard === '12' ? '12th Standard' : '11th Standard';
   const stdShortEn = standard === '12' ? '12th' : '11th';
   const stdTa = standard === '12' ? '12ஆம் வகுப்பு' : '11ஆம் வகுப்பு';
@@ -295,11 +349,15 @@ export const CustomQuestionPaperView: React.FC<CustomQuestionPaperViewProps> = (
         : `tn${standard}cs_tm_custom_paper_v1`;
   const presets = PRESET_CONFIGS[medium];
   const partsInfo =
-    isEn && isCa
-      ? PART_INFO_CA_EN
-      : isEn && standard === '12'
-        ? PART_INFO_CS12_EN
-        : PART_INFO[medium];
+    isCa12En
+      ? PART_INFO_CA12_EN
+      : isEn && isCa
+        ? PART_INFO_CA_EN
+        : isEn && standard === '12'
+          ? PART_INFO_CS12_EN
+          : isCa12Ta
+            ? PART_INFO_CA12_TA
+            : PART_INFO[medium];
 
   const savedState = useMemo(() => {
     try {
@@ -711,12 +769,24 @@ export const CustomQuestionPaperView: React.FC<CustomQuestionPaperViewProps> = (
             <p className="text-xs sm:text-sm text-amber-800 dark:text-amber-200">
               {standard === '12'
                 ? isEn
-                  ? '12th Standard Computer Science (English & Tamil Medium) question paper builder is ready, or you can switch back to 11th Standard.'
-                  : '12ஆம் வகுப்பு கணினி அறிவியல் (தமிழ் மற்றும் ஆங்கில வழி) வினாத்தாள் உருவாக்கி தயாராக உள்ளது, அல்லது 11ஆம் வகுப்பிற்கு மாறலாம்.'
+                  ? '12th Standard Computer Science (English & Tamil Medium) and Computer Applications (English & Tamil Medium) question paper builder is ready, or you can switch back to 11th Standard.'
+                  : '12ஆம் வகுப்பு கணினி அறிவியல் (தமிழ் & ஆங்கில வழி) மற்றும் கணினி பயன்பாடுகள் (தமிழ் & ஆங்கில வழி) வினாத்தாள் உருவாக்கி தயாராக உள்ளது.'
                 : 'Switch to Tamil Medium or Computer Science to generate question papers.'}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {standard === '12' && (
+              <button
+                type="button"
+                onClick={() => {
+                  onChangeSubject('ca');
+                  onChangeMedium('ta');
+                }}
+                className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold whitespace-nowrap min-h-[38px]"
+              >
+                12th கணினி பயன்பாடுகள் (தமிழ் வழி)
+              </button>
+            )}
             {standard === '12' && (
               <button
                 type="button"
@@ -996,9 +1066,13 @@ export const CustomQuestionPaperView: React.FC<CustomQuestionPaperViewProps> = (
                 className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 whitespace-nowrap"
               >
                 {standard === '12'
-                  ? isEn
-                    ? `Chapters 9–${lessonsMeta.length} (Python & SQL)`
-                    : `பாடம் 9–${lessonsMeta.length} (பைத்தான் & SQL)`
+                  ? isCa
+                    ? isEn
+                      ? `Chapters 9–${lessonsMeta.length} (PHP, Network & E-Commerce)`
+                      : `பாடம் 9–${lessonsMeta.length} (PHP, வலையமைப்பு & மின்-வணிகம்)`
+                    : isEn
+                      ? `Chapters 9–${lessonsMeta.length} (Python & SQL)`
+                      : `பாடம் 9–${lessonsMeta.length} (பைத்தான் & SQL)`
                   : isCa
                     ? isEn
                       ? `Chapters 9–${lessonsMeta.length} (Web & JS)`
@@ -1530,16 +1604,46 @@ export const CustomQuestionPaperView: React.FC<CustomQuestionPaperViewProps> = (
                 >
                   <option value="all">{isEn ? 'All Marks' : 'அனைத்து மதிப்பெண்களும்'}</option>
                   <option value={1}>
-                    {isEn ? (isCa || standard === '12' ? 'PART – I (1 Mark)' : 'SECTION – A (1 Mark)') : 'பகுதி - அ (1 மதிப்பெண்)'}
+                    {isEn
+                      ? isCa || standard === '12'
+                        ? 'PART – I (1 Mark)'
+                        : 'SECTION – A (1 Mark)'
+                      : isCa12Ta
+                        ? 'பகுதி - அ : I (1 மதிப்பெண்)'
+                        : 'பகுதி - அ (1 மதிப்பெண்)'}
                   </option>
                   <option value={2}>
-                    {isEn ? (isCa || standard === '12' ? 'PART – II (2 Marks)' : 'SECTION – B (2 Marks)') : 'பகுதி - ஆ (2 மதிப்பெண்)'}
+                    {isEn
+                      ? isCa12En
+                        ? 'PART – II : Short Answers (2M)'
+                        : isCa || standard === '12'
+                          ? 'PART – II (2 Marks)'
+                          : 'SECTION – B (2 Marks)'
+                      : isCa12Ta
+                        ? 'பகுதி - ஆ : II. மூன்று வரிகளில் (2 மதிப்பெண்கள்)'
+                        : 'பகுதி - ஆ (2 மதிப்பெண்)'}
                   </option>
                   <option value={3}>
-                    {isEn ? (isCa || standard === '12' ? 'PART – III (3 Marks)' : 'SECTION – C (3 Marks)') : 'பகுதி - இ (3 மதிப்பெண்)'}
+                    {isEn
+                      ? isCa12En
+                        ? 'PART – III : Explain in Brief Answer (3M)'
+                        : isCa || standard === '12'
+                          ? 'PART – III (3 Marks)'
+                          : 'SECTION – C (3 Marks)'
+                      : isCa12Ta
+                        ? 'பகுதி - இ : III. ஒரு பத்தியளவில் (3 மதிப்பெண்கள்)'
+                        : 'பகுதி - இ (3 மதிப்பெண்)'}
                   </option>
                   <option value={5}>
-                    {isEn ? (isCa || standard === '12' ? 'PART – IV (5 Marks)' : 'SECTION – D (5 Marks)') : 'பகுதி - ஈ (5 மதிப்பெண்)'}
+                    {isEn
+                      ? isCa12En
+                        ? 'PART – IV : Explain in detail (5M)'
+                        : isCa || standard === '12'
+                          ? 'PART – IV (5 Marks)'
+                          : 'SECTION – D (5 Marks)'
+                      : isCa12Ta
+                        ? 'பகுதி - ஈ : IV. ஒரு பக்க அளவில் (5 மதிப்பெண்கள்)'
+                        : 'பகுதி - ஈ (5 மதிப்பெண்)'}
                   </option>
                 </select>
               </div>

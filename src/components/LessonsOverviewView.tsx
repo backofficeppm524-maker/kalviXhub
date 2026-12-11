@@ -30,6 +30,7 @@ export const LessonsOverviewView: React.FC<LessonsOverviewViewProps> = ({
 }) => {
   const isEn = medium === 'en';
   const isCa = subject === 'ca';
+  const isCa12Ta = standard === '12' && isCa && !isEn;
   const stdEn = standard === '12' ? '12th Standard' : '11th Standard';
   const stdTa = standard === '12' ? '12ஆம் வகுப்பு' : '11ஆம் வகுப்பு';
 
@@ -68,12 +69,24 @@ export const LessonsOverviewView: React.FC<LessonsOverviewViewProps> = ({
             <p className="text-xs sm:text-sm text-amber-800 dark:text-amber-200">
               {standard === '12'
                 ? isEn
-                  ? '12th Standard currently has Computer Science (English & Tamil Medium – Lessons 1–16).'
-                  : '12ஆம் வகுப்பில் தற்போது கணினி அறிவியல் (தமிழ் மற்றும் ஆங்கில வழி – பாடங்கள் 1–16) முழுமையாக உள்ளது.'
+                  ? '12th Standard includes Computer Science (English & Tamil Medium – Lessons 1–16) and Computer Applications (English & Tamil Medium – Lessons 1–18).'
+                  : '12ஆம் வகுப்பில் கணினி அறிவியல் (தமிழ் & ஆங்கில வழி – பாடங்கள் 1–16) மற்றும் கணினி பயன்பாடுகள் (தமிழ் & ஆங்கில வழி – பாடங்கள் 1–18) முழுமையாக உள்ளன.'
                 : 'Switch to an available subject/medium for 11th Standard.'}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {standard === '12' && (
+              <button
+                type="button"
+                onClick={() => {
+                  onChangeSubject('ca');
+                  onChangeMedium('ta');
+                }}
+                className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold whitespace-nowrap min-h-[38px]"
+              >
+                12th CA (தமிழ் வழி)
+              </button>
+            )}
             {standard === '12' && (
               <button
                 type="button"
@@ -153,7 +166,11 @@ export const LessonsOverviewView: React.FC<LessonsOverviewViewProps> = ({
                   onClick={() => onOpenLesson(lesson.id, 1)}
                   className="px-3 py-2 rounded-xl bg-violet-50 dark:bg-violet-950/50 border border-violet-200 dark:border-violet-800 text-violet-800 dark:text-violet-200 text-xs font-bold hover:bg-violet-100 dark:hover:bg-violet-900/60 disabled:opacity-40 disabled:cursor-not-allowed transition-colors tabular-nums whitespace-nowrap min-h-[40px]"
                 >
-                  {isEn ? `${isCa || standard === '12' ? 'PART – I' : 'SEC – A'} · 1M (${count1})` : `பகுதி - அ · 1 ம. (${count1})`}
+                  {isEn
+                    ? `${isCa || standard === '12' ? 'PART – I' : 'SEC – A'} · 1M (${count1})`
+                    : isCa12Ta
+                      ? `பகுதி - அ · I · 1 ம. (${count1})`
+                      : `பகுதி - அ · 1 ம. (${count1})`}
                 </button>
                 <button
                   type="button"
@@ -161,7 +178,11 @@ export const LessonsOverviewView: React.FC<LessonsOverviewViewProps> = ({
                   onClick={() => onOpenLesson(lesson.id, 2)}
                   className="px-3 py-2 rounded-xl bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800 text-blue-800 dark:text-blue-200 text-xs font-bold hover:bg-blue-100 dark:hover:bg-blue-900/60 disabled:opacity-40 disabled:cursor-not-allowed transition-colors tabular-nums whitespace-nowrap min-h-[40px]"
                 >
-                  {isEn ? `${isCa || standard === '12' ? 'PART – II' : 'SEC – B'} · 2M (${count2})` : `பகுதி - ஆ : குறு (${count2})`}
+                  {isEn
+                    ? `${isCa || standard === '12' ? 'PART – II' : 'SEC – B'} · 2M (${count2})`
+                    : isCa12Ta
+                      ? `பகுதி - ஆ · II · 2 ம. (${count2})`
+                      : `பகுதி - ஆ : குறு (${count2})`}
                 </button>
                 <button
                   type="button"
@@ -169,7 +190,11 @@ export const LessonsOverviewView: React.FC<LessonsOverviewViewProps> = ({
                   onClick={() => onOpenLesson(lesson.id, 3)}
                   className="px-3 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 text-xs font-bold hover:bg-emerald-100 dark:hover:bg-emerald-900/60 disabled:opacity-40 disabled:cursor-not-allowed transition-colors tabular-nums whitespace-nowrap min-h-[40px]"
                 >
-                  {isEn ? `${isCa || standard === '12' ? 'PART – III' : 'SEC – C'} · 3M (${count3})` : `பகுதி - இ : சிறு (${count3})`}
+                  {isEn
+                    ? `${isCa || standard === '12' ? 'PART – III' : 'SEC – C'} · 3M (${count3})`
+                    : isCa12Ta
+                      ? `பகுதி - இ · III · 3 ம. (${count3})`
+                      : `பகுதி - இ : சிறு (${count3})`}
                 </button>
                 <button
                   type="button"
@@ -177,7 +202,11 @@ export const LessonsOverviewView: React.FC<LessonsOverviewViewProps> = ({
                   onClick={() => onOpenLesson(lesson.id, 5)}
                   className="px-3 py-2 rounded-xl bg-pink-50 dark:bg-pink-950/50 border border-pink-200 dark:border-pink-800 text-pink-800 dark:text-pink-200 text-xs font-bold hover:bg-pink-100 dark:hover:bg-pink-900/60 disabled:opacity-40 disabled:cursor-not-allowed transition-colors tabular-nums whitespace-nowrap min-h-[40px]"
                 >
-                  {isEn ? `${isCa || standard === '12' ? 'PART – IV' : 'SEC – D'} · 5M (${count5})` : `பகுதி - ஈ : நெடு (${count5})`}
+                  {isEn
+                    ? `${isCa || standard === '12' ? 'PART – IV' : 'SEC – D'} · 5M (${count5})`
+                    : isCa12Ta
+                      ? `பகுதி - ஈ · IV · 5 ம. (${count5})`
+                      : `பகுதி - ஈ : நெடு (${count5})`}
                 </button>
               </div>
 

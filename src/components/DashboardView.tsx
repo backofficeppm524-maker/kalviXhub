@@ -35,7 +35,6 @@ import {
   StandardLevel,
   Subject,
 } from '../types/cs';
-import { DailyQuizChallenge } from './DailyQuizChallenge';
 import { ProgressRing } from './ProgressRing';
 
 interface DashboardViewProps {
@@ -88,6 +87,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 }) => {
   const isEn = medium === 'en';
   const isCa = subject === 'ca';
+  const isCa12En = standard === '12' && isCa && isEn;
+  const isCa12Ta = standard === '12' && isCa && !isEn;
   const stdEn = standard === '12' ? '12th Standard' : '11th Standard';
   const stdTa = standard === '12' ? '12ஆம் வகுப்பு' : '11ஆம் வகுப்பு';
   const totalQuestions = allQuestions.length;
@@ -240,12 +241,16 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <Sparkles className="w-5 h-5 text-amber-300 shrink-0 mt-0.5" />
               <p className="text-xs sm:text-sm text-white/95 leading-relaxed">
                 {isEn
-                  ? isCa
-                    ? 'Practice all Book Back Questions & Answers across PART – I (Choose the correct answer), PART – II (Very Short Answers), PART – III (Short Answers), and PART – IV (Explain in detail) with interactive diagrams!'
-                    : standard === '12'
-                      ? 'Practice all Book Back Questions & Answers across PART – I (Choose the best answer), PART – II, PART – III, and PART – IV (2, 3 & 5 Mark Questions) with interactive diagrams!'
-                      : 'Practice all Book Back Questions & Answers across SECTION – A (Choose the correct answer), SECTION – B (Very Short Answers), SECTION – C (Short Answers), and SECTION – D (Explain in detail) with interactive diagrams!'
-                  : 'பகுதி - அ (சரியான விடையைத் தேர்ந்தெடுத்து எழுதுக), பகுதி - ஆ (குறு வினாக்கள்), பகுதி - இ (சிறு வினாக்கள்) மற்றும் பகுதி - ஈ (நெடு வினாக்கள்) ஆகிய அனைத்துப் பாடநூல் வினா விடைகளையும் விளக்கப்படங்களுடன் பயிற்சி செய்யுங்கள்!'}
+                  ? isCa12En
+                    ? 'Practice all Book Back Questions & Answers across PART – I (Choose the best answer), PART – II (Short Answers), PART – III (Explain in Brief Answer), and PART – IV (Explain in detail) with interactive diagrams!'
+                    : isCa
+                      ? 'Practice all Book Back Questions & Answers across PART – I (Choose the correct answer), PART – II (Very Short Answers), PART – III (Short Answers), and PART – IV (Explain in detail) with interactive diagrams!'
+                      : standard === '12'
+                        ? 'Practice all Book Back Questions & Answers across PART – I (Choose the best answer), PART – II, PART – III, and PART – IV (2, 3 & 5 Mark Questions) with interactive diagrams!'
+                        : 'Practice all Book Back Questions & Answers across SECTION – A (Choose the correct answer), SECTION – B (Very Short Answers), SECTION – C (Short Answers), and SECTION – D (Explain in detail) with interactive diagrams!'
+                  : isCa12Ta
+                    ? 'பகுதி - அ (I. சரியான விடையைத் தேர்ந்தெடுத்து எழுதுக), பகுதி - ஆ (II. மூன்று வரிகளில் விடையளிக்கவும்), பகுதி - இ (III. ஒரு பத்தியளவில் விடையளிக்கவும்) மற்றும் பகுதி - ஈ (IV. ஒரு பக்க அளவில் விடையளிக்கவும்) ஆகிய அனைத்துப் பாடநூல் வினா விடைகளையும் விளக்கப்படங்களுடன் பயிற்சி செய்யுங்கள்!'
+                    : 'பகுதி - அ (சரியான விடையைத் தேர்ந்தெடுத்து எழுதுக), பகுதி - ஆ (குறு வினாக்கள்), பகுதி - இ (சிறு வினாக்கள்) மற்றும் பகுதி - ஈ (நெடு வினாக்கள்) ஆகிய அனைத்துப் பாடநூல் வினா விடைகளையும் விளக்கப்படங்களுடன் பயிற்சி செய்யுங்கள்!'}
               </p>
             </div>
           </div>
@@ -256,46 +261,58 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <button
             type="button"
             onClick={() => onNavigate('marks_1')}
-            className="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs sm:text-sm font-bold transition-colors whitespace-nowrap shrink-0 min-h-[40px]"
+            className="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs sm:text-sm font-bold transition-colors sm:whitespace-nowrap text-center shrink-0 min-h-[40px]"
           >
             {isEn
-              ? isCa
-                ? 'PART – I : Choose the correct answer'
-                : standard === '12'
-                  ? 'PART – I : Choose the best answer'
-                  : 'SECTION – A : Choose the correct answer'
-              : 'பகுதி - அ : சரியான விடையைத் தேர்ந்தெடுத்து எழுதுக'}
+              ? isCa12En
+                ? 'PART – I : Choose the best answer'
+                : isCa
+                  ? 'PART – I : Choose the correct answer'
+                  : standard === '12'
+                    ? 'PART – I : Choose the best answer'
+                    : 'SECTION – A : Choose the correct answer'
+              : isCa12Ta
+                ? 'பகுதி - அ : I. சரியான விடையைத் தேர்ந்தெடுத்து எழுதுக (1 மதிப்பெண்)'
+                : 'பகுதி - அ : சரியான விடையைத் தேர்ந்தெடுத்து எழுதுக'}
           </button>
           <button
             type="button"
             onClick={() => onNavigate('marks_2')}
-            className="px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-400 text-white text-xs sm:text-sm font-bold transition-colors whitespace-nowrap shrink-0 min-h-[40px]"
+            className="px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-400 text-white text-xs sm:text-sm font-bold transition-colors sm:whitespace-nowrap text-center shrink-0 min-h-[40px]"
           >
             {isEn
-              ? isCa
-                ? 'PART – II : Very Short Answers'
-                : standard === '12'
-                  ? 'PART – II : Answer the following (2M)'
-                  : 'SECTION – B : Very Short Answers'
-              : 'பகுதி - ஆ : குறு வினாக்கள்'}
+              ? isCa12En
+                ? 'PART – II : Short Answers'
+                : isCa
+                  ? 'PART – II : Very Short Answers'
+                  : standard === '12'
+                    ? 'PART – II : Answer the following (2M)'
+                    : 'SECTION – B : Very Short Answers'
+              : isCa12Ta
+                ? 'பகுதி - ஆ : II. மூன்று வரிகளில் விடையளிக்கவும் (2 மதிப்பெண்கள்)'
+                : 'பகுதி - ஆ : குறு வினாக்கள்'}
           </button>
           <button
             type="button"
             onClick={() => onNavigate('marks_3')}
-            className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold transition-colors whitespace-nowrap shrink-0 min-h-[40px]"
+            className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold transition-colors sm:whitespace-nowrap text-center shrink-0 min-h-[40px]"
           >
             {isEn
-              ? isCa
-                ? 'PART – III : Short Answers'
-                : standard === '12'
-                  ? 'PART – III : Answer the following (3M)'
-                  : 'SECTION – C : Short Answers'
-              : 'பகுதி - இ : சிறு வினாக்கள்'}
+              ? isCa12En
+                ? 'PART – III : Explain in Brief Answer'
+                : isCa
+                  ? 'PART – III : Short Answers'
+                  : standard === '12'
+                    ? 'PART – III : Answer the following (3M)'
+                    : 'SECTION – C : Short Answers'
+              : isCa12Ta
+                ? 'பகுதி - இ : III. ஒரு பத்தியளவில் விடையளிக்கவும் (3 மதிப்பெண்கள்)'
+                : 'பகுதி - இ : சிறு வினாக்கள்'}
           </button>
           <button
             type="button"
             onClick={() => onNavigate('marks_5')}
-            className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-bold transition-colors whitespace-nowrap shrink-0 min-h-[40px]"
+            className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-bold transition-colors sm:whitespace-nowrap text-center shrink-0 min-h-[40px]"
           >
             {isEn
               ? isCa
@@ -303,7 +320,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 : standard === '12'
                   ? 'PART – IV : Answer the following (5M)'
                   : 'SECTION – D : Explain in detail'
-              : 'பகுதி - ஈ : நெடு வினாக்கள்'}
+              : isCa12Ta
+                ? 'பகுதி - ஈ : IV. ஒரு பக்க அளவில் விடையளிக்கவும் (5 மதிப்பெண்கள்)'
+                : 'பகுதி - ஈ : நெடு வினாக்கள்'}
           </button>
           <button
             type="button"
@@ -335,12 +354,24 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <p className="text-xs sm:text-sm text-amber-800 dark:text-amber-200">
               {standard === '12'
                 ? isEn
-                  ? '12th Standard currently includes Computer Science (English & Tamil Medium – Lessons 1–16). Switch to 12th CS or 11th Standard.'
-                  : '12ஆம் வகுப்பில் தற்போது கணினி அறிவியல் (தமிழ் மற்றும் ஆங்கில வழி – பாடங்கள் 1–16) முழுமையாக உள்ளது. கீழே மாறலாம்.'
+                  ? '12th Standard includes Computer Science (English & Tamil Medium – Lessons 1–16) and Computer Applications (English & Tamil Medium – Lessons 1–18).'
+                  : '12ஆம் வகுப்பில் கணினி அறிவியல் (தமிழ் & ஆங்கில வழி – பாடங்கள் 1–16) மற்றும் கணினி பயன்பாடுகள் (தமிழ் & ஆங்கில வழி – பாடங்கள் 1–18) முழுமையாக உள்ளன.'
                 : '11th Standard includes Computer Science (Tamil & English Medium) and Computer Applications (Tamil & English Medium).'}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {standard === '12' && (
+              <button
+                type="button"
+                onClick={() => {
+                  onChangeSubject('ca');
+                  onChangeMedium('ta');
+                }}
+                className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold whitespace-nowrap min-h-[38px]"
+              >
+                12ஆம் வகுப்பு கணினி பயன்பாடுகள் (தமிழ் வழி)
+              </button>
+            )}
             {standard === '12' && (
               <button
                 type="button"
@@ -438,14 +469,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
         </div>
       </section>
-
-      {/* Daily Quiz Challenge + Instant Leaderboard */}
-      <DailyQuizChallenge
-        allQuestions={allQuestions}
-        standard={standard}
-        subject={subject}
-        medium={medium}
-      />
 
       {/* 18 Lesson Cards Grid */}
       <section aria-label={isEn ? `Lessons 1 to ${lessonsMeta.length}` : `பாடங்கள் 1 முதல் ${lessonsMeta.length}`}>

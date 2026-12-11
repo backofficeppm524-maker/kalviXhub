@@ -19,10 +19,8 @@ import {
   StandardLevel,
   Subject,
 } from '../types/cs';
-import { getLessonQuickRevision } from '../data/lessons';
 import { PrintModalAction } from './PrintPreviewModal';
 import { QuestionCard } from './QuestionCard';
-import { QuickRevisionSection } from './QuickRevisionSection';
 
 interface LessonDetailViewProps {
   lessonId: number;
@@ -147,6 +145,52 @@ const CS12_EN_SECTION_META: Record<MarkCategory, { badge: string; badgeBg: strin
   },
 };
 
+const CA12_EN_SECTION_META: Record<MarkCategory, { badge: string; badgeBg: string; title: string }> = {
+  1: {
+    badge: 'I',
+    badgeBg: 'bg-violet-600 text-white',
+    title: 'PART – I : Choose the best answer',
+  },
+  2: {
+    badge: 'II',
+    badgeBg: 'bg-blue-600 text-white',
+    title: 'PART – II : Short Answers',
+  },
+  3: {
+    badge: 'III',
+    badgeBg: 'bg-emerald-600 text-white',
+    title: 'PART – III : Explain in Brief Answer',
+  },
+  5: {
+    badge: 'IV',
+    badgeBg: 'bg-pink-600 text-white',
+    title: 'PART – IV : Explain in detail',
+  },
+};
+
+const CA12_TA_SECTION_META: Record<MarkCategory, { badge: string; badgeBg: string; title: string }> = {
+  1: {
+    badge: 'அ',
+    badgeBg: 'bg-violet-600 text-white',
+    title: 'பகுதி - அ : I. சரியான விடையைத் தேர்ந்தெடுத்து எழுதுக (1 மதிப்பெண்)',
+  },
+  2: {
+    badge: 'ஆ',
+    badgeBg: 'bg-blue-600 text-white',
+    title: 'பகுதி - ஆ : II. மூன்று வரிகளில் விடையளிக்கவும் (2 மதிப்பெண்கள்)',
+  },
+  3: {
+    badge: 'இ',
+    badgeBg: 'bg-emerald-600 text-white',
+    title: 'பகுதி - இ : III. ஒரு பத்தியளவில் விடையளிக்கவும் (3 மதிப்பெண்கள்)',
+  },
+  5: {
+    badge: 'ஈ',
+    badgeBg: 'bg-pink-600 text-white',
+    title: 'பகுதி - ஈ : IV. ஒரு பக்க அளவில் விடையளிக்கவும் (5 மதிப்பெண்கள்)',
+  },
+};
+
 export const LessonDetailView: React.FC<LessonDetailViewProps> = ({
   lessonId,
   initialMarks,
@@ -169,10 +213,11 @@ export const LessonDetailView: React.FC<LessonDetailViewProps> = ({
 }) => {
   const isEn = medium === 'en';
   const isCa = subject === 'ca';
+  const isCa12En = standard === '12' && isCa && isEn;
+  const isCa12Ta = standard === '12' && isCa && !isEn;
   const stdEn = standard === '12' ? '12th Standard' : '11th Standard';
   const stdTa = standard === '12' ? '12ஆம் வகுப்பு' : '11ஆம் வகுப்பு';
   const lesson = lessonsMeta.find((l) => l.id === lessonId) || lessonsMeta[0];
-  const quickRevision = getLessonQuickRevision(lesson.id, subject, standard);
   const [activeMarks, setActiveMarks] = useState<MarkCategory | 'all'>(initialMarks);
   const [searchQuery, setSearchQuery] = useState('');
   const [viewMode, setViewMode] = useState<'list' | 'single'>('list');
@@ -311,58 +356,70 @@ export const LessonDetailView: React.FC<LessonDetailViewProps> = ({
           <button
             type="button"
             onClick={() => setActiveMarks(1)}
-            className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap shrink-0 min-h-[40px] ${
+            className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all sm:whitespace-nowrap text-center shrink-0 min-h-[40px] ${
               activeMarks === 1
                 ? 'bg-amber-400 text-slate-950 ring-2 ring-amber-200'
                 : 'bg-amber-400/90 hover:bg-amber-400 text-slate-950'
             }`}
           >
             {isEn
-              ? isCa
-                ? 'PART – I : Choose the correct answer'
-                : standard === '12'
-                  ? 'PART – I : Choose the best answer'
-                  : 'SECTION – A : Choose the correct answer'
-              : 'பகுதி - அ : சரியான விடையைத் தேர்ந்தெடுத்து எழுதுக'}
+              ? isCa12En
+                ? 'PART – I : Choose the best answer'
+                : isCa
+                  ? 'PART – I : Choose the correct answer'
+                  : standard === '12'
+                    ? 'PART – I : Choose the best answer'
+                    : 'SECTION – A : Choose the correct answer'
+              : isCa12Ta
+                ? 'பகுதி - அ : I. சரியான விடையைத் தேர்ந்தெடுத்து எழுதுக (1 மதிப்பெண்)'
+                : 'பகுதி - அ : சரியான விடையைத் தேர்ந்தெடுத்து எழுதுக'}
           </button>
           <button
             type="button"
             onClick={() => setActiveMarks(2)}
-            className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap shrink-0 min-h-[40px] ${
+            className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all sm:whitespace-nowrap text-center shrink-0 min-h-[40px] ${
               activeMarks === 2
                 ? 'bg-orange-500 text-white ring-2 ring-orange-200'
                 : 'bg-orange-500/90 hover:bg-orange-500 text-white'
             }`}
           >
             {isEn
-              ? isCa
-                ? 'PART – II : Very Short Answers'
-                : standard === '12'
-                  ? 'PART – II : Answer the following (2M)'
-                  : 'SECTION – B : Very Short Answers'
-              : 'பகுதி - ஆ : குறு வினாக்கள்'}
+              ? isCa12En
+                ? 'PART – II : Short Answers'
+                : isCa
+                  ? 'PART – II : Very Short Answers'
+                  : standard === '12'
+                    ? 'PART – II : Answer the following (2M)'
+                    : 'SECTION – B : Very Short Answers'
+              : isCa12Ta
+                ? 'பகுதி - ஆ : II. மூன்று வரிகளில் விடையளிக்கவும் (2 மதிப்பெண்கள்)'
+                : 'பகுதி - ஆ : குறு வினாக்கள்'}
           </button>
           <button
             type="button"
             onClick={() => setActiveMarks(3)}
-            className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap shrink-0 min-h-[40px] ${
+            className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all sm:whitespace-nowrap text-center shrink-0 min-h-[40px] ${
               activeMarks === 3
                 ? 'bg-emerald-600 text-white ring-2 ring-emerald-200'
                 : 'bg-emerald-600/90 hover:bg-emerald-600 text-white'
             }`}
           >
             {isEn
-              ? isCa
-                ? 'PART – III : Short Answers'
-                : standard === '12'
-                  ? 'PART – III : Answer the following (3M)'
-                  : 'SECTION – C : Short Answers'
-              : 'பகுதி - இ : சிறு வினாக்கள்'}
+              ? isCa12En
+                ? 'PART – III : Explain in Brief Answer'
+                : isCa
+                  ? 'PART – III : Short Answers'
+                  : standard === '12'
+                    ? 'PART – III : Answer the following (3M)'
+                    : 'SECTION – C : Short Answers'
+              : isCa12Ta
+                ? 'பகுதி - இ : III. ஒரு பத்தியளவில் விடையளிக்கவும் (3 மதிப்பெண்கள்)'
+                : 'பகுதி - இ : சிறு வினாக்கள்'}
           </button>
           <button
             type="button"
             onClick={() => setActiveMarks(5)}
-            className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap shrink-0 min-h-[40px] ${
+            className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all sm:whitespace-nowrap text-center shrink-0 min-h-[40px] ${
               activeMarks === 5
                 ? 'bg-blue-600 text-white ring-2 ring-blue-200'
                 : 'bg-blue-600/90 hover:bg-blue-600 text-white'
@@ -374,7 +431,9 @@ export const LessonDetailView: React.FC<LessonDetailViewProps> = ({
                 : standard === '12'
                   ? 'PART – IV : Answer the following (5M)'
                   : 'SECTION – D : Explain in detail'
-              : 'பகுதி - ஈ : நெடு வினாக்கள்'}
+              : isCa12Ta
+                ? 'பகுதி - ஈ : IV. ஒரு பக்க அளவில் விடையளிக்கவும் (5 மதிப்பெண்கள்)'
+                : 'பகுதி - ஈ : நெடு வினாக்கள்'}
           </button>
           <button
             type="button"
@@ -413,9 +472,6 @@ export const LessonDetailView: React.FC<LessonDetailViewProps> = ({
           />
         </div>
       </section>
-
-      {/* Quick-Revision Summary: Key Concepts & Syntax Reminders */}
-      <QuickRevisionSection lesson={lesson} revision={quickRevision} medium={medium} />
 
       {/* Toolbar: Search, Source Filter, View Toggle & Print/PDF Export */}
       <section className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-xs space-y-3">
@@ -552,6 +608,18 @@ export const LessonDetailView: React.FC<LessonDetailViewProps> = ({
                 <button
                   type="button"
                   onClick={() => {
+                    onChangeSubject('ca');
+                    onChangeMedium('ta');
+                  }}
+                  className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold whitespace-nowrap"
+                >
+                  12th CA (தமிழ் வழி)
+                </button>
+              )}
+              {standard === '12' && (
+                <button
+                  type="button"
+                  onClick={() => {
                     onChangeSubject('cs');
                     onChangeMedium('en');
                   }}
@@ -621,11 +689,15 @@ export const LessonDetailView: React.FC<LessonDetailViewProps> = ({
             const sectionQs = filteredQuestions.filter((q) => q.marks === mark);
             if (sectionQs.length === 0) return null;
             const meta =
-              isEn && isCa
-                ? CA_EN_SECTION_META[mark]
-                : isEn && standard === '12'
-                  ? CS12_EN_SECTION_META[mark]
-                  : SECTION_META[medium][mark];
+              isCa12En
+                ? CA12_EN_SECTION_META[mark]
+                : isEn && isCa
+                  ? CA_EN_SECTION_META[mark]
+                  : isEn && standard === '12'
+                    ? CS12_EN_SECTION_META[mark]
+                    : isCa12Ta
+                      ? CA12_TA_SECTION_META[mark]
+                      : SECTION_META[medium][mark];
 
             return (
               <section key={mark} className="space-y-4">
@@ -709,10 +781,20 @@ export const LessonDetailView: React.FC<LessonDetailViewProps> = ({
             className="rounded-xl bg-violet-600 hover:bg-violet-700 text-white p-4 text-left transition-colors flex flex-col justify-between"
           >
             <div className="text-xs font-bold text-violet-100">
-              {isEn ? (isCa || standard === '12' ? 'PART – I (1 Mark)' : 'SECTION – A (1 Mark)') : 'பகுதி - அ (1 மதிப்பெண்)'}
+              {isEn
+                ? isCa || standard === '12'
+                  ? 'PART – I (1 Mark)'
+                  : 'SECTION – A (1 Mark)'
+                : isCa12Ta
+                  ? 'பகுதி - அ : I (1 மதிப்பெண்)'
+                  : 'பகுதி - அ (1 மதிப்பெண்)'}
             </div>
             <div className="text-sm font-extrabold mt-0.5 leading-snug">
-              {isEn ? (standard === '12' && !isCa ? 'Choose the best answer' : 'Choose the correct answer') : 'சரியான விடையைத் தேர்ந்தெடுத்து எழுதுக'}
+              {isEn
+                ? isCa12En || (standard === '12' && !isCa)
+                  ? 'Choose the best answer'
+                  : 'Choose the correct answer'
+                : 'சரியான விடையைத் தேர்ந்தெடுத்து எழுதுக'}
             </div>
             <div className="text-xs text-violet-100 mt-2 inline-flex items-center gap-1 whitespace-nowrap">
               <span>{isEn ? 'Start' : 'தொடங்கவும்'}</span>
@@ -728,10 +810,24 @@ export const LessonDetailView: React.FC<LessonDetailViewProps> = ({
             className="rounded-xl bg-blue-600 hover:bg-blue-700 text-white p-4 text-left transition-colors flex flex-col justify-between"
           >
             <div className="text-xs font-bold text-blue-100">
-              {isEn ? (isCa || standard === '12' ? 'PART – II (2 Marks)' : 'SECTION – B (2 Marks)') : 'பகுதி - ஆ (2 மதிப்பெண்)'}
+              {isEn
+                ? isCa || standard === '12'
+                  ? 'PART – II (2 Marks)'
+                  : 'SECTION – B (2 Marks)'
+                : isCa12Ta
+                  ? 'பகுதி - ஆ : II (2 மதிப்பெண்கள்)'
+                  : 'பகுதி - ஆ (2 மதிப்பெண்)'}
             </div>
             <div className="text-sm font-extrabold mt-0.5 leading-snug">
-              {isEn ? (standard === '12' && !isCa ? 'Answer the following questions' : 'Very Short Answers') : 'குறு வினாக்கள்'}
+              {isEn
+                ? isCa12En
+                  ? 'Short Answers'
+                  : standard === '12' && !isCa
+                    ? 'Answer the following questions'
+                    : 'Very Short Answers'
+                : isCa12Ta
+                  ? 'மூன்று வரிகளில் விடையளிக்கவும்'
+                  : 'குறு வினாக்கள்'}
             </div>
             <div className="text-xs text-blue-100 mt-2 inline-flex items-center gap-1 whitespace-nowrap">
               <span>{isEn ? 'Start' : 'தொடங்கவும்'}</span>
@@ -747,10 +843,24 @@ export const LessonDetailView: React.FC<LessonDetailViewProps> = ({
             className="rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white p-4 text-left transition-colors flex flex-col justify-between"
           >
             <div className="text-xs font-bold text-emerald-100">
-              {isEn ? (isCa || standard === '12' ? 'PART – III (3 Marks)' : 'SECTION – C (3 Marks)') : 'பகுதி - இ (3 மதிப்பெண்)'}
+              {isEn
+                ? isCa || standard === '12'
+                  ? 'PART – III (3 Marks)'
+                  : 'SECTION – C (3 Marks)'
+                : isCa12Ta
+                  ? 'பகுதி - இ : III (3 மதிப்பெண்கள்)'
+                  : 'பகுதி - இ (3 மதிப்பெண்)'}
             </div>
             <div className="text-sm font-extrabold mt-0.5 leading-snug">
-              {isEn ? (standard === '12' && !isCa ? 'Answer the following questions' : 'Short Answers') : 'சிறு வினாக்கள்'}
+              {isEn
+                ? isCa12En
+                  ? 'Explain in Brief Answer'
+                  : standard === '12' && !isCa
+                    ? 'Answer the following questions'
+                    : 'Short Answers'
+                : isCa12Ta
+                  ? 'ஒரு பத்தியளவில் விடையளிக்கவும்'
+                  : 'சிறு வினாக்கள்'}
             </div>
             <div className="text-xs text-emerald-100 mt-2 inline-flex items-center gap-1 whitespace-nowrap">
               <span>{isEn ? 'Start' : 'தொடங்கவும்'}</span>
@@ -766,10 +876,22 @@ export const LessonDetailView: React.FC<LessonDetailViewProps> = ({
             className="rounded-xl bg-pink-600 hover:bg-pink-700 text-white p-4 text-left transition-colors flex flex-col justify-between"
           >
             <div className="text-xs font-bold text-pink-100">
-              {isEn ? (isCa || standard === '12' ? 'PART – IV (5 Marks)' : 'SECTION – D (5 Marks)') : 'பகுதி - ஈ (5 மதிப்பெண்)'}
+              {isEn
+                ? isCa || standard === '12'
+                  ? 'PART – IV (5 Marks)'
+                  : 'SECTION – D (5 Marks)'
+                : isCa12Ta
+                  ? 'பகுதி - ஈ : IV (5 மதிப்பெண்கள்)'
+                  : 'பகுதி - ஈ (5 மதிப்பெண்)'}
             </div>
             <div className="text-sm font-extrabold mt-0.5 leading-snug">
-              {isEn ? (standard === '12' && !isCa ? 'Answer the following questions' : 'Explain in detail') : 'நெடு வினாக்கள்'}
+              {isEn
+                ? standard === '12' && !isCa
+                  ? 'Answer the following questions'
+                  : 'Explain in detail'
+                : isCa12Ta
+                  ? 'ஒரு பக்க அளவில் விடையளிக்கவும்'
+                  : 'நெடு வினாக்கள்'}
             </div>
             <div className="text-xs text-pink-100 mt-2 inline-flex items-center gap-1 whitespace-nowrap">
               <span>{isEn ? 'Start' : 'தொடங்கவும்'}</span>

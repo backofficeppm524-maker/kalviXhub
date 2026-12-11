@@ -36,8 +36,10 @@ interface SidebarProps {
 const MENU_ITEMS: {
   route: NavRoute;
   labelTa: string;
+  labelTaCa12?: string;
   labelEn: string;
   labelEnCa?: string;
+  labelEnCa12?: string;
   labelEnCs12?: string;
   icon: React.ComponentType<{ className?: string }>;
   accent?: string;
@@ -47,8 +49,10 @@ const MENU_ITEMS: {
   {
     route: 'marks_1',
     labelTa: 'பகுதி - அ (1 மதிப்பெண்)',
+    labelTaCa12: 'பகுதி - அ : I. சரியான விடை (1 ம.)',
     labelEn: 'SECTION – A (1 Mark)',
     labelEnCa: 'PART – I (1 Mark)',
+    labelEnCa12: 'PART – I (1 Mark)',
     labelEnCs12: 'PART – I (1 Mark)',
     icon: CheckSquare,
     accent: 'text-violet-600 dark:text-violet-400',
@@ -56,8 +60,10 @@ const MENU_ITEMS: {
   {
     route: 'marks_2',
     labelTa: 'பகுதி - ஆ : குறு வினாக்கள்',
+    labelTaCa12: 'பகுதி - ஆ : II. மூன்று வரிகளில் (2 ம.)',
     labelEn: 'SECTION – B : Very Short Answers',
     labelEnCa: 'PART – II : Very Short Answers',
+    labelEnCa12: 'PART – II : Short Answers',
     labelEnCs12: 'PART – II : Answer the following (2M)',
     icon: FileText,
     accent: 'text-blue-600 dark:text-blue-400',
@@ -65,8 +71,10 @@ const MENU_ITEMS: {
   {
     route: 'marks_3',
     labelTa: 'பகுதி - இ : சிறு வினாக்கள்',
+    labelTaCa12: 'பகுதி - இ : III. ஒரு பத்தியளவில் (3 ம.)',
     labelEn: 'SECTION – C : Short Answers',
     labelEnCa: 'PART – III : Short Answers',
+    labelEnCa12: 'PART – III : Explain in Brief Answer',
     labelEnCs12: 'PART – III : Answer the following (3M)',
     icon: Layers,
     accent: 'text-emerald-600 dark:text-emerald-400',
@@ -74,8 +82,10 @@ const MENU_ITEMS: {
   {
     route: 'marks_5',
     labelTa: 'பகுதி - ஈ : நெடு வினாக்கள்',
+    labelTaCa12: 'பகுதி - ஈ : IV. ஒரு பக்க அளவில் (5 ம.)',
     labelEn: 'SECTION – D : Explain in detail',
     labelEnCa: 'PART – IV : Explain in detail',
+    labelEnCa12: 'PART – IV : Explain in detail',
     labelEnCs12: 'PART – IV : Answer the following (5M)',
     icon: ListChecks,
     accent: 'text-pink-600 dark:text-pink-400',
@@ -300,12 +310,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       ? `Lessons 1–${lessonCount}`
                       : `பாடங்கள் 1–${lessonCount}`
                     : isEn
-                      ? isCa && item.labelEnCa
-                        ? item.labelEnCa
-                        : standard === '12' && !isCa && item.labelEnCs12
-                          ? item.labelEnCs12
-                          : item.labelEn
-                      : item.labelTa}
+                      ? standard === '12' && isCa && item.labelEnCa12
+                        ? item.labelEnCa12
+                        : isCa && item.labelEnCa
+                          ? item.labelEnCa
+                          : standard === '12' && !isCa && item.labelEnCs12
+                            ? item.labelEnCs12
+                            : item.labelEn
+                      : standard === '12' && isCa && item.labelTaCa12
+                        ? item.labelTaCa12
+                        : item.labelTa}
                 </span>
               </span>
               {item.route === 'bookmarks' && bookmarkCount > 0 && (

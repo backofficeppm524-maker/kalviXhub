@@ -38,6 +38,20 @@ const PART_PRINT_TITLES_CS12_EN: Record<MarkCategory, string> = {
   5: 'PART – IV : Answer the following questions',
 };
 
+const PART_PRINT_TITLES_CA12_EN: Record<MarkCategory, string> = {
+  1: 'PART – I : Choose the best answer',
+  2: 'PART – II : Short Answers',
+  3: 'PART – III : Explain in Brief Answer',
+  5: 'PART – IV : Explain in detail',
+};
+
+const PART_PRINT_TITLES_CA12_TA: Record<MarkCategory, string> = {
+  1: 'பகுதி - அ : I. சரியான விடையைத் தேர்ந்தெடுத்து எழுதுக (1 மதிப்பெண்)',
+  2: 'பகுதி - ஆ : II. மூன்று வரிகளில் விடையளிக்கவும் (2 மதிப்பெண்கள்)',
+  3: 'பகுதி - இ : III. ஒரு பத்தியளவில் விடையளிக்கவும் (3 மதிப்பெண்கள்)',
+  5: 'பகுதி - ஈ : IV. ஒரு பக்க அளவில் விடையளிக்கவும் (5 மதிப்பெண்கள்)',
+};
+
 export const PrintSheetContent: React.FC<PrintSheetProps> = ({
   title,
   questions,
@@ -51,6 +65,8 @@ export const PrintSheetContent: React.FC<PrintSheetProps> = ({
   const standard = examMeta?.standard ?? '11';
   const isEn = medium === 'en';
   const isCa = subject === 'ca';
+  const isCa12En = standard === '12' && isCa && isEn;
+  const isCa12Ta = standard === '12' && isCa && !isEn;
   const stdEn = standard === '12' ? '12th Standard' : '11th Standard';
   const stdTa = standard === '12' ? '12ஆம் வகுப்பு' : '11ஆம் வகுப்பு';
   const totalMarks = questions.reduce((sum, q) => sum + q.marks, 0);
@@ -281,11 +297,15 @@ export const PrintSheetContent: React.FC<PrintSheetProps> = ({
               <section key={mark} className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700 pb-1">
                   <h2 className="text-sm font-extrabold text-slate-900">
-                    {isEn && isCa
-                      ? PART_PRINT_TITLES_CA_EN[mark]
-                      : isEn && standard === '12'
-                        ? PART_PRINT_TITLES_CS12_EN[mark]
-                        : PART_PRINT_TITLES[medium][mark]}
+                    {isCa12En
+                      ? PART_PRINT_TITLES_CA12_EN[mark]
+                      : isEn && isCa
+                        ? PART_PRINT_TITLES_CA_EN[mark]
+                        : isEn && standard === '12'
+                          ? PART_PRINT_TITLES_CS12_EN[mark]
+                          : isCa12Ta
+                            ? PART_PRINT_TITLES_CA12_TA[mark]
+                            : PART_PRINT_TITLES[medium][mark]}
                   </h2>
                   <span className="text-xs font-bold text-slate-800">
                     ({partQs.length} × {mark} = {partTotal} {isEn ? 'Marks' : 'மதிப்பெண்கள்'})

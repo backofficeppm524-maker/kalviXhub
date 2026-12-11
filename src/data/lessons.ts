@@ -18,15 +18,18 @@ import { CS12_LESSONS_1_TO_4_EN } from './cs12Lessons1to4En';
 import { CS12_LESSONS_5_TO_8_EN } from './cs12Lessons5to8En';
 import { CS12_LESSONS_9_TO_12_EN } from './cs12Lessons9to12En';
 import { CS12_LESSONS_13_TO_16_EN } from './cs12Lessons13to16En';
+import { CA12_LESSONS_1_TO_6_TA } from './ca12Lessons1to6Ta';
+import { CA12_LESSONS_7_TO_12_TA } from './ca12Lessons7to12Ta';
+import { CA12_LESSONS_13_TO_18_TA } from './ca12Lessons13to18Ta';
+import { CA12_LESSONS_1_TO_6_EN } from './ca12Lessons1to6En';
+import { CA12_LESSONS_7_TO_12_EN } from './ca12Lessons7to12En';
+import { CA12_LESSONS_13_TO_18_EN } from './ca12Lessons13to18En';
 import { LESSONS_META } from './lessonsMeta';
 import { LESSONS_CA_META } from './lessonsMetaCa';
 import { LESSONS_12CS_META } from './lessonsMeta12Cs';
-import { REVISION_11_CS } from './revision11Cs';
-import { REVISION_11_CA } from './revision11Ca';
-import { REVISION_12_CS } from './revision12Cs';
+import { LESSONS_12CA_META } from './lessonsMeta12Ca';
 import {
   LessonMeta,
-  LessonQuickRevision,
   MarkCategory,
   Medium,
   Question,
@@ -34,7 +37,7 @@ import {
   Subject,
 } from '../types/cs';
 
-export { LESSONS_META, LESSONS_CA_META, LESSONS_12CS_META };
+export { LESSONS_META, LESSONS_CA_META, LESSONS_12CS_META, LESSONS_12CA_META };
 
 export const ALL_QUESTIONS_TA: Question[] = [
   ...LESSONS_1_TO_4_QUESTIONS,
@@ -74,6 +77,18 @@ export const ALL_CS12_QUESTIONS_EN: Question[] = [
   ...CS12_LESSONS_13_TO_16_EN,
 ];
 
+export const ALL_CA12_QUESTIONS_TA: Question[] = [
+  ...CA12_LESSONS_1_TO_6_TA,
+  ...CA12_LESSONS_7_TO_12_TA,
+  ...CA12_LESSONS_13_TO_18_TA,
+];
+
+export const ALL_CA12_QUESTIONS_EN: Question[] = [
+  ...CA12_LESSONS_1_TO_6_EN,
+  ...CA12_LESSONS_7_TO_12_EN,
+  ...CA12_LESSONS_13_TO_18_EN,
+];
+
 export const ALL_QUESTIONS: Question[] = ALL_QUESTIONS_TA;
 
 export function getLessonsMeta(
@@ -81,7 +96,7 @@ export function getLessonsMeta(
   standard: StandardLevel = '11'
 ): LessonMeta[] {
   if (standard === '12') {
-    return subject === 'cs' ? LESSONS_12CS_META : LESSONS_CA_META;
+    return subject === 'cs' ? LESSONS_12CS_META : LESSONS_12CA_META;
   }
   return subject === 'ca' ? LESSONS_CA_META : LESSONS_META;
 }
@@ -95,7 +110,7 @@ export function getQuestionsBySubjectAndMedium(
     if (subject === 'cs') {
       return medium === 'en' ? ALL_CS12_QUESTIONS_EN : ALL_CS12_QUESTIONS_TA;
     }
-    return [];
+    return medium === 'en' ? ALL_CA12_QUESTIONS_EN : ALL_CA12_QUESTIONS_TA;
   }
   if (subject === 'ca') {
     return medium === 'en' ? ALL_CA_QUESTIONS_EN : ALL_CA_QUESTIONS_TA;
@@ -143,19 +158,4 @@ export function getQuestionsByMarks(
   return getQuestionsBySubjectAndMedium(subject, medium, standard).filter(
     (q) => q.marks === marks
   );
-}
-
-export function getLessonQuickRevision(
-  lessonId: number,
-  subject: Subject = 'cs',
-  standard: StandardLevel = '11'
-): LessonQuickRevision | undefined {
-  if (standard === '12') {
-    if (subject === 'cs') {
-      return REVISION_12_CS.find((item) => item.lessonId === lessonId);
-    }
-    return undefined;
-  }
-  const source = subject === 'ca' ? REVISION_11_CA : REVISION_11_CS;
-  return source.find((item) => item.lessonId === lessonId);
 }

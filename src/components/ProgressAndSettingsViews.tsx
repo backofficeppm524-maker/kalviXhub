@@ -52,6 +52,7 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
   const [reportModalOpen, setReportModalOpen] = useState(false);
   const isEn = medium === 'en';
   const isCa = subject === 'ca';
+  const isCa12Ta = standard === '12' && isCa && !isEn;
   const stdEn = standard === '12' ? '12th Standard' : '11th Standard';
   const stdTa = standard === '12' ? '12ஆம் வகுப்பு' : '11ஆம் வகுப்பு';
   const activeQuestionIds = new Set(allQuestions.map((q) => q.id));
@@ -182,12 +183,19 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
                     3: 'SECTION – C (3M)',
                     5: 'SECTION – D (5M)',
                   }
-              : {
-                  1: 'பகுதி - அ (1 ம.)',
-                  2: 'பகுதி - ஆ : குறு',
-                  3: 'பகுதி - இ : சிறு',
-                  5: 'பகுதி - ஈ : நெடு',
-                };
+                : isCa12Ta
+                  ? {
+                      1: 'பகுதி - அ : I (1 மதிப்பெண்)',
+                      2: 'பகுதி - ஆ : II · மூன்று வரிகளில் (2 ம.)',
+                      3: 'பகுதி - இ : III · ஒரு பத்தியளவில் (3 ம.)',
+                      5: 'பகுதி - ஈ : IV · ஒரு பக்க அளவில் (5 ம.)',
+                    }
+                  : {
+                      1: 'பகுதி - அ (1 ம.)',
+                      2: 'பகுதி - ஆ : குறு',
+                      3: 'பகுதி - இ : சிறு',
+                      5: 'பகுதி - ஈ : நெடு',
+                    };
             return (
               <div key={m} className="rounded-xl border border-slate-200 dark:border-slate-800 p-3.5">
                 <div className="flex items-center justify-between text-xs font-bold mb-2">

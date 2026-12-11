@@ -1633,6 +1633,358 @@ export const DiagramRenderer: React.FC<DiagramRendererProps> = ({ diagramId, med
         </div>
       );
 
+    case 'ca12_l2_polygon_star':
+      return (
+        <div className="my-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 p-4 overflow-x-auto">
+          <div className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">
+            {isEn ? 'Polygon Settings Dialog & Resulting 5-Point Star' : 'Polygon Settings உரையாடல் பெட்டி மற்றும் நட்சத்திரம்'}
+          </div>
+          <svg viewBox="0 0 540 160" className="w-full max-w-xl mx-auto h-auto text-slate-800 dark:text-slate-100">
+            {/* Dialog Window */}
+            <rect x="16" y="14" width="268" height="128" rx="6" fill="#e2e8f0" stroke="#64748b" strokeWidth="1.5" />
+            <rect x="16" y="14" width="268" height="24" rx="5" fill="#1e40af" />
+            <text x="26" y="30" fontSize="10.5" fontWeight="700" fill="#ffffff">Polygon Settings</text>
+            <text x="26" y="60" fontSize="10" fill="#0f172a">Number of sides:</text>
+            <rect x="108" y="47" width="32" height="18" rx="2" fill="#ffffff" stroke="#64748b" strokeWidth="1" />
+            <text x="124" y="60" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#0f172a">5</text>
+            <text x="26" y="102" fontSize="10" fill="#0f172a">Star inset:</text>
+            <rect x="86" y="89" width="34" height="18" rx="2" fill="#ffffff" stroke="#64748b" strokeWidth="1" />
+            <text x="103" y="102" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#0f172a">50</text>
+            <text x="126" y="102" fontSize="10" fill="#0f172a">%</text>
+            {/* Preview Box */}
+            <text x="150" y="52" fontSize="9.5" fill="#334155">Preview</text>
+            <rect x="148" y="57" width="76" height="68" rx="3" fill="#ffffff" stroke="#64748b" strokeWidth="1" />
+            <polygon
+              points="186,65 192,83 211,83 196,94 202,112 186,101 170,112 176,94 161,83 180,83"
+              fill="#f8fafc"
+              stroke="#0f172a"
+              strokeWidth="1.4"
+            />
+            {/* Buttons */}
+            <rect x="232" y="56" width="44" height="20" rx="3" fill="#f1f5f9" stroke="#475569" strokeWidth="1.2" />
+            <text x="254" y="69" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#0f172a">OK</text>
+            <rect x="232" y="82" width="44" height="20" rx="3" fill="#f1f5f9" stroke="#475569" strokeWidth="1" />
+            <text x="254" y="95" textAnchor="middle" fontSize="9.5" fill="#334155">Cancel</text>
+
+            {/* Arrow */}
+            <line x1="296" y1="78" x2="344" y2="78" stroke="#2563eb" strokeWidth="2" />
+            <polygon points="342,73 352,78 342,83" fill="#2563eb" />
+
+            {/* Output Frame with Handles */}
+            <rect x="366" y="20" width="146" height="118" rx="4" fill="#ffffff" stroke="#94a3b8" strokeWidth="1" strokeDasharray="4 3" />
+            {[
+              [363, 17], [436, 17], [509, 17],
+              [363, 76], [509, 76],
+              [363, 135], [436, 135], [509, 135],
+            ].map(([hx, hy], idx) => (
+              <rect key={idx} x={hx} y={hy} width="6" height="6" fill="#0f172a" />
+            ))}
+            <polygon
+              points="439,30 451,64 487,64 458,85 469,119 439,98 409,119 420,85 391,64 427,64"
+              fill="#fef9c3"
+              stroke="#0f172a"
+              strokeWidth="1.8"
+            />
+            <text x="439" y="154" textAnchor="middle" fontSize="10" fontWeight="600" fill="currentColor">
+              {isEn ? '5-Point Star Output' : 'ஒரு நட்சத்திரம்'}
+            </text>
+          </svg>
+        </div>
+      );
+
+    case 'ca12_l3_data_models':
+      return (
+        <div className="my-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 p-4 overflow-x-auto">
+          <div className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">
+            {isEn ? 'DBMS Data Models (Hierarchical, Network, Object-Oriented)' : 'தரவுதள மாதிரிகள் (படிநிலை, வலையமைப்பு, பொருள் சார்ந்த மாதிரி)'}
+          </div>
+          <svg viewBox="0 0 600 185" className="w-full max-w-2xl mx-auto h-auto text-slate-800 dark:text-slate-100">
+            {/* Hierarchical */}
+            <rect x="6" y="8" width="186" height="168" rx="8" fill="#ffffff" stroke="#cbd5e1" strokeWidth="1.2" />
+            <text x="99" y="25" textAnchor="middle" fontSize="10" fontWeight="700" fill="#1e3a8a">
+              {isEn ? 'Hierarchical Model' : 'படிநிலை மாதிரி'}
+            </text>
+            <rect x="74" y="34" width="50" height="22" rx="4" fill="#dbeafe" stroke="#2563eb" strokeWidth="1.2" />
+            <text x="99" y="49" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#0f172a">{isEn ? 'School' : 'பள்ளி'}</text>
+            <line x1="88" y1="56" x2="54" y2="76" stroke="#475569" strokeWidth="1.2" />
+            <line x1="110" y1="56" x2="144" y2="76" stroke="#475569" strokeWidth="1.2" />
+            <rect x="24" y="76" width="58" height="22" rx="4" fill="#eff6ff" stroke="#3b82f6" strokeWidth="1.1" />
+            <text x="53" y="90" textAnchor="middle" fontSize="8.5" fontWeight="600" fill="#0f172a">{isEn ? 'Teachers' : 'ஆசிரியர்கள்'}</text>
+            <rect x="112" y="76" width="60" height="22" rx="4" fill="#eff6ff" stroke="#3b82f6" strokeWidth="1.1" />
+            <text x="142" y="90" textAnchor="middle" fontSize="8.5" fontWeight="600" fill="#0f172a">{isEn ? 'Students' : 'மாணவர்கள்'}</text>
+            <line x1="42" y1="98" x2="30" y2="122" stroke="#64748b" strokeWidth="1" />
+            <line x1="62" y1="98" x2="72" y2="122" stroke="#64748b" strokeWidth="1" />
+            <line x1="130" y1="98" x2="112" y2="122" stroke="#64748b" strokeWidth="1" />
+            <line x1="154" y1="98" x2="162" y2="122" stroke="#64748b" strokeWidth="1" />
+            <rect x="12" y="122" width="38" height="20" rx="3" fill="#f8fafc" stroke="#94a3b8" />
+            <text x="31" y="135" textAnchor="middle" fontSize="7.5" fill="#0f172a">{isEn ? 'Subject' : 'பாடம்'}</text>
+            <rect x="54" y="122" width="40" height="20" rx="3" fill="#f8fafc" stroke="#94a3b8" />
+            <text x="74" y="135" textAnchor="middle" fontSize="7.5" fill="#0f172a">{isEn ? 'Salary' : 'சம்பளம்'}</text>
+            <rect x="98" y="122" width="38" height="20" rx="3" fill="#f8fafc" stroke="#94a3b8" />
+            <text x="117" y="135" textAnchor="middle" fontSize="7.5" fill="#0f172a">{isEn ? 'Class' : 'வகுப்பு'}</text>
+            <rect x="140" y="122" width="42" height="20" rx="3" fill="#f8fafc" stroke="#94a3b8" />
+            <text x="161" y="135" textAnchor="middle" fontSize="7.5" fill="#0f172a">{isEn ? 'Name' : 'பெயர்'}</text>
+
+            {/* Network */}
+            <rect x="204" y="8" width="192" height="168" rx="8" fill="#ffffff" stroke="#cbd5e1" strokeWidth="1.2" />
+            <text x="300" y="25" textAnchor="middle" fontSize="10" fontWeight="700" fill="#065f46">
+              {isEn ? 'Network Model' : 'வலையமைப்பு மாதிரி'}
+            </text>
+            <rect x="272" y="34" width="56" height="22" rx="4" fill="#d1fae5" stroke="#059669" strokeWidth="1.2" />
+            <text x="300" y="49" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#0f172a">{isEn ? 'College' : 'கல்லூரி'}</text>
+            <line x1="286" y1="56" x2="236" y2="80" stroke="#475569" strokeWidth="1.2" />
+            <line x1="300" y1="56" x2="300" y2="80" stroke="#475569" strokeWidth="1.2" />
+            <line x1="314" y1="56" x2="362" y2="80" stroke="#475569" strokeWidth="1.2" />
+            <rect x="212" y="80" width="48" height="22" rx="4" fill="#ecfdf5" stroke="#10b981" />
+            <text x="236" y="94" textAnchor="middle" fontSize="8" fontWeight="600" fill="#0f172a">{isEn ? 'Maths' : 'கணிதம்'}</text>
+            <rect x="270" y="80" width="60" height="22" rx="4" fill="#ecfdf5" stroke="#10b981" />
+            <text x="300" y="94" textAnchor="middle" fontSize="8" fontWeight="600" fill="#0f172a">{isEn ? 'Chemistry' : 'வேதியியல்'}</text>
+            <rect x="336" y="80" width="54" height="22" rx="4" fill="#ecfdf5" stroke="#10b981" />
+            <text x="363" y="94" textAnchor="middle" fontSize="8" fontWeight="600" fill="#0f172a">{isEn ? 'Comp.Sci' : 'கணினி'}</text>
+            <line x1="236" y1="102" x2="286" y2="132" stroke="#475569" strokeWidth="1.2" />
+            <line x1="300" y1="102" x2="300" y2="132" stroke="#475569" strokeWidth="1.2" />
+            <line x1="362" y1="102" x2="314" y2="132" stroke="#475569" strokeWidth="1.2" />
+            <rect x="274" y="132" width="52" height="22" rx="4" fill="#d1fae5" stroke="#059669" strokeWidth="1.2" />
+            <text x="300" y="147" textAnchor="middle" fontSize="9" fontWeight="700" fill="#0f172a">{isEn ? 'Exam' : 'தேர்வு'}</text>
+
+            {/* Object-Oriented */}
+            <rect x="408" y="8" width="186" height="168" rx="8" fill="#ffffff" stroke="#cbd5e1" strokeWidth="1.2" />
+            <text x="501" y="25" textAnchor="middle" fontSize="10" fontWeight="700" fill="#6b21a8">
+              {isEn ? 'Object-Oriented Model' : 'பொருள் சார்ந்த மாதிரி'}
+            </text>
+            <rect x="418" y="42" width="54" height="22" rx="4" fill="#ede9fe" stroke="#7c3aed" strokeWidth="1.2" />
+            <text x="445" y="57" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="#0f172a">{isEn ? 'Student' : 'மாணவன்'}</text>
+            <polygon points="501,39 524,53 501,67 478,53" fill="#fef3c7" stroke="#d97706" strokeWidth="1.2" />
+            <text x="501" y="56" textAnchor="middle" fontSize="7.5" fontWeight="700" fill="#0f172a">{isEn ? 'Lives in' : 'வசிப்பிடம்'}</text>
+            <rect x="530" y="42" width="54" height="22" rx="4" fill="#ede9fe" stroke="#7c3aed" strokeWidth="1.2" />
+            <text x="557" y="57" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="#0f172a">{isEn ? 'Address' : 'முகவரி'}</text>
+            <line x1="472" y1="53" x2="478" y2="53" stroke="#475569" strokeWidth="1.2" />
+            <line x1="524" y1="53" x2="530" y2="53" stroke="#475569" strokeWidth="1.2" />
+            <ellipse cx="436" cy="116" rx="22" ry="14" fill="#f5f3ff" stroke="#8b5cf6" />
+            <text x="436" y="120" textAnchor="middle" fontSize="8" fill="#0f172a">{isEn ? 'Name' : 'பெயர்'}</text>
+            <ellipse cx="476" cy="144" rx="22" ry="14" fill="#f5f3ff" stroke="#8b5cf6" />
+            <text x="476" y="148" textAnchor="middle" fontSize="8" fill="#0f172a">{isEn ? 'Age' : 'வயது'}</text>
+            <ellipse cx="528" cy="144" rx="22" ry="14" fill="#f5f3ff" stroke="#8b5cf6" />
+            <text x="528" y="148" textAnchor="middle" fontSize="8" fill="#0f172a">{isEn ? 'Street' : 'தெரு'}</text>
+            <ellipse cx="566" cy="116" rx="22" ry="14" fill="#f5f3ff" stroke="#8b5cf6" />
+            <text x="566" y="120" textAnchor="middle" fontSize="8" fill="#0f172a">{isEn ? 'City' : 'ஊர்'}</text>
+            <line x1="442" y1="64" x2="436" y2="102" stroke="#64748b" />
+            <line x1="452" y1="64" x2="472" y2="130" stroke="#64748b" />
+            <line x1="550" y1="64" x2="532" y2="130" stroke="#64748b" />
+            <line x1="560" y1="64" x2="566" y2="102" stroke="#64748b" />
+          </svg>
+        </div>
+      );
+
+    case 'ca12_l3_er_symbols':
+      return (
+        <div className="my-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 p-4 overflow-x-auto">
+          <div className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">
+            {isEn ? 'ER Diagram Attributes & Symbols' : 'ER வரைபடக் கூறுகள் மற்றும் பண்புக்கூறுகளின் வகைகள்'}
+          </div>
+          <svg viewBox="0 0 540 190" className="w-full max-w-xl mx-auto h-auto text-slate-800 dark:text-slate-100">
+            {/* Simple attributes from composite */}
+            <ellipse cx="290" cy="24" rx="44" ry="16" fill="#eff6ff" stroke="#2563eb" strokeWidth="1.4" />
+            <text x="290" y="28" textAnchor="middle" fontSize="9.5" fill="#0f172a">First name</text>
+            <ellipse cx="410" cy="24" rx="44" ry="16" fill="#eff6ff" stroke="#2563eb" strokeWidth="1.4" />
+            <text x="410" y="28" textAnchor="middle" fontSize="9.5" fill="#0f172a">Last name</text>
+
+            {/* Composite attribute Name */}
+            <ellipse cx="350" cy="70" rx="38" ry="16" fill="#dbeafe" stroke="#2563eb" strokeWidth="1.5" />
+            <text x="350" y="74" textAnchor="middle" fontSize="10" fontWeight="700" fill="#0f172a">Name</text>
+            <line x1="332" y1="56" x2="302" y2="39" stroke="#475569" strokeWidth="1.2" />
+            <line x1="368" y1="56" x2="398" y2="39" stroke="#475569" strokeWidth="1.2" />
+
+            {/* Key attribute RollNo */}
+            <ellipse cx="148" cy="70" rx="40" ry="16" fill="#fef3c7" stroke="#d97706" strokeWidth="1.5" />
+            <text x="148" y="74" textAnchor="middle" fontSize="10" fontWeight="700" textDecoration="underline" fill="#0f172a">RollNo</text>
+
+            {/* Entity Student */}
+            <rect x="206" y="96" width="100" height="30" rx="3" fill="#e0e7ff" stroke="#4338ca" strokeWidth="1.8" />
+            <text x="256" y="115" textAnchor="middle" fontSize="11" fontWeight="700" fill="#1e1b4b">Student</text>
+            <line x1="184" y1="78" x2="222" y2="96" stroke="#475569" strokeWidth="1.3" />
+            <line x1="316" y1="78" x2="288" y2="96" stroke="#475569" strokeWidth="1.3" />
+
+            {/* Multivalued attribute Degree */}
+            <ellipse cx="148" cy="156" rx="44" ry="18" fill="#ecfdf5" stroke="#059669" strokeWidth="1.4" />
+            <ellipse cx="148" cy="156" rx="38" ry="13" fill="none" stroke="#059669" strokeWidth="1.2" />
+            <text x="148" y="160" textAnchor="middle" fontSize="10" fontWeight="700" fill="#0f172a">Degree</text>
+
+            {/* Single-valued attribute Age */}
+            <ellipse cx="354" cy="156" rx="36" ry="16" fill="#f3e8ff" stroke="#7c3aed" strokeWidth="1.4" />
+            <text x="354" y="160" textAnchor="middle" fontSize="10" fontWeight="700" fill="#0f172a">Age</text>
+
+            <line x1="226" y1="126" x2="182" y2="144" stroke="#475569" strokeWidth="1.3" />
+            <line x1="286" y1="126" x2="326" y2="144" stroke="#475569" strokeWidth="1.3" />
+
+            {/* Annotations */}
+            <text x="58" y="68" textAnchor="middle" fontSize="9" fontWeight="600" fill="currentColor">
+              {isEn ? 'Key Attribute' : 'திறவுகோல் பண்புக்கூறு'}
+            </text>
+            <text x="458" y="72" textAnchor="middle" fontSize="9" fontWeight="600" fill="currentColor">
+              {isEn ? 'Composite Attribute' : 'கலப்பு பண்புக்கூறு'}
+            </text>
+            <text x="58" y="158" textAnchor="middle" fontSize="9" fontWeight="600" fill="currentColor">
+              {isEn ? 'Multi-valued' : 'பல மதிப்பு'}
+            </text>
+            <text x="458" y="158" textAnchor="middle" fontSize="9" fontWeight="600" fill="currentColor">
+              {isEn ? 'Single-valued' : 'ஒற்றை மதிப்பு'}
+            </text>
+          </svg>
+        </div>
+      );
+
+    case 'ca12_l12_ip_structure':
+      return (
+        <div className="my-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 p-4 overflow-x-auto">
+          <div className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">
+            {isEn ? 'IPv4 (32-bit) & IPv6 (128-bit) Address Structure' : 'IPv4 (32-பிட்) மற்றும் IPv6 (128-பிட்) முகவரிகளின் அமைப்பு'}
+          </div>
+          <svg viewBox="0 0 560 220" className="w-full max-w-xl mx-auto h-auto text-slate-800 dark:text-slate-100">
+            <text x="280" y="18" textAnchor="middle" fontSize="11" fontWeight="700" fill="#1e3a8a">
+              {isEn ? 'IPv4 Example (32 Bits = 4 Bytes)' : 'IPv4 முகவரி உதாரணம் (32 பிட் = 4 பைட்)'}
+            </text>
+            {[
+              { x: 40, bin: '10000000', lbl: '1st Byte', dec: '= 128' },
+              { x: 162, bin: '10001111', lbl: '2nd Byte', dec: '= 143' },
+              { x: 284, bin: '10001001', lbl: '3rd Byte', dec: '= 137' },
+              { x: 406, bin: '10010000', lbl: '4th Byte', dec: '= 144' },
+            ].map((b, i) => (
+              <g key={i}>
+                <rect x={b.x} y="26" width="114" height="24" fill="#dbeafe" stroke="#2563eb" strokeWidth="1.3" />
+                <text x={b.x + 57} y="42" textAnchor="middle" fontSize="10.5" fontFamily="monospace" fontWeight="700" fill="#0f172a">{b.bin}</text>
+                <text x={b.x + 57} y="64" textAnchor="middle" fontSize="9.5" fill="currentColor">{b.lbl}</text>
+                <text x={b.x + 57} y="77" textAnchor="middle" fontSize="10" fontWeight="700" fill="#2563eb">{b.dec}</text>
+              </g>
+            ))}
+            <text x="280" y="96" textAnchor="middle" fontSize="11" fontFamily="monospace" fontWeight="700" fill="#0f172a">
+              128 . 143 . 137 . 144
+            </text>
+
+            <line x1="20" y1="112" x2="540" y2="112" stroke="#cbd5e1" strokeWidth="1" strokeDasharray="4 3" />
+
+            <text x="280" y="132" textAnchor="middle" fontSize="11" fontWeight="700" fill="#6b21a8">
+              {isEn ? 'IPv6 Example (128 Bits = 8 × 16-bit Hex Blocks)' : 'IPv6 முகவரி உதாரணம் (128 பிட் = 8 பதினறுமத் தொகுதிகள்)'}
+            </text>
+            <rect x="30" y="142" width="246" height="22" rx="3" fill="#ede9fe" stroke="#7c3aed" strokeWidth="1.2" />
+            <text x="153" y="157" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#4c1d95">Network prefix (64 bits)</text>
+            <rect x="284" y="142" width="246" height="22" rx="3" fill="#dcfce7" stroke="#059669" strokeWidth="1.2" />
+            <text x="407" y="157" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#065f46">Host number (64 bits)</text>
+            {[0, 1, 2, 3, 4, 5, 6, 7].map((idx) => {
+              const x = 30 + idx * 63 + (idx >= 4 ? 8 : 0);
+              return (
+                <g key={idx}>
+                  <rect x={x} y="170" width="54" height="22" rx="2" fill="#ffffff" stroke="#64748b" strokeWidth="1" />
+                  <text x={x + 27} y="185" textAnchor="middle" fontSize="9.5" fontFamily="monospace" fontWeight="700" fill="#0f172a">XXXX</text>
+                </g>
+              );
+            })}
+            <text x="280" y="210" textAnchor="middle" fontSize="10" fontFamily="monospace" fill="currentColor">
+              2001 : 0000 : 3231 : DFE1 : 0063 : 0000 : 0000 : FEFB
+            </text>
+          </svg>
+        </div>
+      );
+
+    case 'ca12_l12_dns_workflow':
+      return (
+        <div className="my-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 p-4 overflow-x-auto">
+          <div className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">
+            {isEn ? 'How Basic DNS Resolution Works' : 'அடிப்படை DNS வேலை செய்யும் விதம்'}
+          </div>
+          <svg viewBox="0 0 540 215" className="w-full max-w-xl mx-auto h-auto text-slate-800 dark:text-slate-100">
+            <rect x="215" y="12" width="110" height="24" rx="4" fill="#dbeafe" stroke="#2563eb" strokeWidth="1.4" />
+            <text x="270" y="28" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#0f172a">Browser</text>
+
+            <rect x="36" y="28" width="144" height="34" rx="5" fill="#e0f2fe" stroke="#0284c7" strokeWidth="1.2" />
+            <text x="108" y="42" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="#0c4a6e">Where is</text>
+            <text x="108" y="54" textAnchor="middle" fontSize="8.5" fontFamily="monospace" fill="#0f172a">www.tnscert.org?</text>
+
+            <rect x="360" y="28" width="144" height="34" rx="5" fill="#e0f2fe" stroke="#0284c7" strokeWidth="1.2" />
+            <text x="432" y="42" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="#0c4a6e">Type URL:</text>
+            <text x="432" y="54" textAnchor="middle" fontSize="8.5" fontFamily="monospace" fill="#0f172a">www.tnscert.org</text>
+
+            <line x1="270" y1="36" x2="270" y2="54" stroke="#475569" strokeWidth="1.5" />
+            <rect x="215" y="54" width="110" height="24" rx="4" fill="#fef3c7" stroke="#d97706" strokeWidth="1.4" />
+            <text x="270" y="70" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#0f172a">Resolver</text>
+
+            <line x1="270" y1="78" x2="270" y2="96" stroke="#475569" strokeWidth="1.5" />
+            <rect x="200" y="96" width="140" height="28" rx="5" fill="#ede9fe" stroke="#7c3aed" strokeWidth="1.5" />
+            <text x="270" y="114" textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#4c1d95">Local DNS Server</text>
+
+            {/* Bottom Servers */}
+            <line x1="230" y1="124" x2="96" y2="164" stroke="#475569" strokeWidth="1.4" />
+            <line x1="270" y1="124" x2="270" y2="164" stroke="#475569" strokeWidth="1.4" />
+            <line x1="310" y1="124" x2="438" y2="164" stroke="#059669" strokeWidth="1.6" />
+
+            <rect x="34" y="164" width="124" height="32" rx="5" fill="#f1f5f9" stroke="#64748b" strokeWidth="1.3" />
+            <text x="96" y="184" textAnchor="middle" fontSize="10" fontWeight="700" fill="#0f172a">Root Server (.)</text>
+
+            <rect x="208" y="164" width="124" height="32" rx="5" fill="#f1f5f9" stroke="#64748b" strokeWidth="1.3" />
+            <text x="270" y="184" textAnchor="middle" fontSize="10" fontWeight="700" fill="#0f172a">TLD Server (.org)</text>
+
+            <rect x="372" y="164" width="136" height="32" rx="5" fill="#dcfce7" stroke="#059669" strokeWidth="1.5" />
+            <text x="440" y="179" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#064e3b">tnscert.org Server</text>
+            <text x="440" y="191" textAnchor="middle" fontSize="8.5" fontFamily="monospace" fill="#065f46">IP: 198.71.57.84</text>
+
+            {/* Hop arrows */}
+            <line x1="158" y1="180" x2="206" y2="180" stroke="#0284c7" strokeWidth="1.3" strokeDasharray="3 2" />
+            <line x1="332" y1="180" x2="370" y2="180" stroke="#0284c7" strokeWidth="1.3" strokeDasharray="3 2" />
+          </svg>
+        </div>
+      );
+
+    case 'ca12_l16_credit_card':
+      return (
+        <div className="my-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 p-4 overflow-x-auto">
+          <div className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">
+            {isEn ? 'Parts of a Credit Card (1–11)' : 'கடன் அட்டையின் பகுதிகள் (1–11)'}
+          </div>
+          <svg viewBox="0 0 560 195" className="w-full max-w-xl mx-auto h-auto text-slate-800 dark:text-slate-100">
+            {/* Front Card */}
+            <rect x="28" y="18" width="234" height="145" rx="12" fill="#1e3a8a" stroke="#1e40af" strokeWidth="1.6" />
+            <text x="44" y="42" fontSize="11" fontWeight="700" fill="#ffffff">1. Bank Name</text>
+            <text x="196" y="42" fontSize="10" fontWeight="700" fill="#93c5fd">Credit Card</text>
+            {/* EMV Chip */}
+            <rect x="46" y="58" width="32" height="24" rx="4" fill="#fbbf24" stroke="#f59e0b" />
+            <text x="42" y="95" fontSize="8" fill="#fde68a">4. EMV</text>
+            {/* RFID & Hologram */}
+            <text x="218" y="64" fontSize="9" fontWeight="700" fill="#e0f2fe">5. RFID )))</text>
+            <circle cx="230" cy="84" r="9" fill="#94a3b8" opacity="0.7" />
+            <text x="212" y="102" fontSize="7.5" fill="#cbd5e1">9. Holo</text>
+            {/* Card Number */}
+            <text x="46" y="114" fontSize="11.5" fontFamily="monospace" fontWeight="700" fill="#ffffff">1234 5678 9102 3456</text>
+            <text x="46" y="125" fontSize="7.5" fill="#bfdbfe">2. Card Number</text>
+            {/* Expiry */}
+            <text x="120" y="138" fontSize="8.5" fill="#e0f2fe">6. VALID 05/26</text>
+            {/* Name & Logo */}
+            <text x="46" y="152" fontSize="9" fontWeight="700" fill="#ffffff">3. NAME SURNAME</text>
+            <rect x="200" y="138" width="48" height="16" rx="3" fill="#ffffff" />
+            <text x="224" y="149" textAnchor="middle" fontSize="8" fontWeight="700" fill="#1e3a8a">7. LOGO</text>
+            <text x="145" y="182" textAnchor="middle" fontSize="10" fontWeight="700" fill="currentColor">
+              {isEn ? 'Front Side (1–7, 9)' : 'முன்பக்கம்'}
+            </text>
+
+            {/* Back Card */}
+            <rect x="298" y="18" width="234" height="145" rx="12" fill="#334155" stroke="#1e293b" strokeWidth="1.6" />
+            {/* Magnetic Strip */}
+            <rect x="298" y="36" width="234" height="26" fill="#0f172a" />
+            <text x="312" y="53" fontSize="8.5" fill="#cbd5e1">
+              {isEn ? '8. Magnetic Stripe' : '8. காந்தப் பட்டை'}
+            </text>
+            {/* Signature Panel & CVV */}
+            <rect x="314" y="76" width="150" height="22" rx="2" fill="#f8fafc" />
+            <text x="372" y="90" textAnchor="middle" fontSize="8.5" fontStyle="italic" fill="#334155">10. Signature</text>
+            <rect x="468" y="76" width="44" height="22" rx="2" fill="#fef3c7" />
+            <text x="490" y="90" textAnchor="middle" fontSize="9.5" fontFamily="monospace" fontWeight="700" fill="#92400e">456</text>
+            <text x="490" y="112" textAnchor="middle" fontSize="8" fill="#fde68a">11. CVV/CVC</text>
+            <text x="415" y="182" textAnchor="middle" fontSize="10" fontWeight="700" fill="currentColor">
+              {isEn ? 'Back Side (8, 10, 11)' : 'பின்பக்கம்'}
+            </text>
+          </svg>
+        </div>
+      );
+
     default:
       return null;
   }

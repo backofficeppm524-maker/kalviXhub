@@ -142,6 +142,8 @@ export default function App() {
   const isEn = medium === 'en';
   const isCa = subject === 'ca';
   const isCs12En = standard === '12' && !isCa && isEn;
+  const isCa12En = standard === '12' && isCa && isEn;
+  const isCa12Ta = standard === '12' && isCa && !isEn;
   const stdShort = standard === '12' ? '12th' : '11th';
   const activeQuestionIds = new Set(activeQuestions.map((q) => q.id));
   const activeCompletedCount = [...completedIds].filter((id) => activeQuestionIds.has(id)).length;
@@ -490,12 +492,16 @@ export default function App() {
               <QuestionBankView
                 title={
                   isEn
-                    ? isCa
-                      ? 'PART – I : Choose the correct answer'
-                      : isCs12En
-                        ? 'PART – I : Choose the best answer'
-                        : 'SECTION – A : Choose the correct answer'
-                    : 'பகுதி - அ : சரியான விடையைத் தேர்ந்தெடுத்து எழுதுக'
+                    ? isCa12En
+                      ? 'PART – I : Choose the best answer'
+                      : isCa
+                        ? 'PART – I : Choose the correct answer'
+                        : isCs12En
+                          ? 'PART – I : Choose the best answer'
+                          : 'SECTION – A : Choose the correct answer'
+                    : isCa12Ta
+                      ? 'பகுதி - அ : I. சரியான விடையைத் தேர்ந்தெடுத்து எழுதுக (1 மதிப்பெண்)'
+                      : 'பகுதி - அ : சரியான விடையைத் தேர்ந்தெடுத்து எழுதுக'
                 }
                 subtitle={
                   isEn
@@ -524,12 +530,16 @@ export default function App() {
               <QuestionBankView
                 title={
                   isEn
-                    ? isCa
-                      ? 'PART – II : Very Short Answers'
-                      : isCs12En
-                        ? 'PART – II : Answer the following questions'
-                        : 'SECTION – B : Very Short Answers'
-                    : 'பகுதி - ஆ : குறு வினாக்கள்'
+                    ? isCa12En
+                      ? 'PART – II : Short Answers'
+                      : isCa
+                        ? 'PART – II : Very Short Answers'
+                        : isCs12En
+                          ? 'PART – II : Answer the following questions'
+                          : 'SECTION – B : Very Short Answers'
+                    : isCa12Ta
+                      ? 'பகுதி - ஆ : II. மூன்று வரிகளில் விடையளிக்கவும் (2 மதிப்பெண்கள்)'
+                      : 'பகுதி - ஆ : குறு வினாக்கள்'
                 }
                 subtitle={
                   isEn
@@ -558,12 +568,16 @@ export default function App() {
               <QuestionBankView
                 title={
                   isEn
-                    ? isCa
-                      ? 'PART – III : Short Answers'
-                      : isCs12En
-                        ? 'PART – III : Answer the following questions'
-                        : 'SECTION – C : Short Answers'
-                    : 'பகுதி - இ : சிறு வினாக்கள்'
+                    ? isCa12En
+                      ? 'PART – III : Explain in Brief Answer'
+                      : isCa
+                        ? 'PART – III : Short Answers'
+                        : isCs12En
+                          ? 'PART – III : Answer the following questions'
+                          : 'SECTION – C : Short Answers'
+                    : isCa12Ta
+                      ? 'பகுதி - இ : III. ஒரு பத்தியளவில் விடையளிக்கவும் (3 மதிப்பெண்கள்)'
+                      : 'பகுதி - இ : சிறு வினாக்கள்'
                 }
                 subtitle={
                   isEn
@@ -592,12 +606,16 @@ export default function App() {
               <QuestionBankView
                 title={
                   isEn
-                    ? isCa
+                    ? isCa12En
                       ? 'PART – IV : Explain in detail'
-                      : isCs12En
-                        ? 'PART – IV : Answer the following questions'
-                        : 'SECTION – D : Explain in detail'
-                    : 'பகுதி - ஈ : நெடு வினாக்கள்'
+                      : isCa
+                        ? 'PART – IV : Explain in detail'
+                        : isCs12En
+                          ? 'PART – IV : Answer the following questions'
+                          : 'SECTION – D : Explain in detail'
+                    : isCa12Ta
+                      ? 'பகுதி - ஈ : IV. ஒரு பக்க அளவில் விடையளிக்கவும் (5 மதிப்பெண்கள்)'
+                      : 'பகுதி - ஈ : நெடு வினாக்கள்'
                 }
                 subtitle={
                   isEn

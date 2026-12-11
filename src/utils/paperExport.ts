@@ -39,6 +39,20 @@ const PART_PRINT_TITLES_CS12_EN: Record<MarkCategory, string> = {
   5: 'PART – IV : Answer the following questions',
 };
 
+const PART_PRINT_TITLES_CA12_EN: Record<MarkCategory, string> = {
+  1: 'PART – I : Choose the best answer',
+  2: 'PART – II : Short Answers',
+  3: 'PART – III : Explain in Brief Answer',
+  5: 'PART – IV : Explain in detail',
+};
+
+const PART_PRINT_TITLES_CA12_TA: Record<MarkCategory, string> = {
+  1: 'பகுதி - அ : I. சரியான விடையைத் தேர்ந்தெடுத்து எழுதுக (1 மதிப்பெண்)',
+  2: 'பகுதி - ஆ : II. மூன்று வரிகளில் விடையளிக்கவும் (2 மதிப்பெண்கள்)',
+  3: 'பகுதி - இ : III. ஒரு பத்தியளவில் விடையளிக்கவும் (3 மதிப்பெண்கள்)',
+  5: 'பகுதி - ஈ : IV. ஒரு பக்க அளவில் விடையளிக்கவும் (5 மதிப்பெண்கள்)',
+};
+
 export interface PaperExportPayload {
   title: string;
   questions: Question[];
@@ -178,6 +192,8 @@ export async function exportQuestionPaperPdf(
   const stdTa = standard === '12' ? '12ஆம் வகுப்பு' : '11ஆம் வகுப்பு';
   const isEn = medium === 'en';
   const isCa = subject === 'ca';
+  const isCa12En = standard === '12' && isCa && isEn;
+  const isCa12Ta = standard === '12' && isCa && !isEn;
 
   if (questions.length === 0) {
     return {
@@ -643,17 +659,22 @@ export async function exportQuestionPaperPdf(
 
         ensureSpace(60);
         y += 6;
-        ctx.font = `800 20px ${FONT_TEXT}`;
+        ctx.font = `800 19px ${FONT_TEXT}`;
         ctx.fillStyle = '#0f172a';
         ctx.textAlign = 'left';
         ctx.fillText(
-          isEn && isCa
-            ? PART_PRINT_TITLES_CA_EN[mark]
-            : isEn && standard === '12'
-              ? PART_PRINT_TITLES_CS12_EN[mark]
-              : PART_PRINT_TITLES[medium][mark],
+          isCa12En
+            ? PART_PRINT_TITLES_CA12_EN[mark]
+            : isEn && isCa
+              ? PART_PRINT_TITLES_CA_EN[mark]
+              : isEn && standard === '12'
+                ? PART_PRINT_TITLES_CS12_EN[mark]
+                : isCa12Ta
+                  ? PART_PRINT_TITLES_CA12_TA[mark]
+                  : PART_PRINT_TITLES[medium][mark],
           MARGIN_X,
-          y
+          y,
+          CONTENT_W - 250
         );
         ctx.font = `700 18px ${FONT_TEXT}`;
         ctx.textAlign = 'right';
@@ -735,6 +756,8 @@ function buildStandaloneMarkup(payload: PaperExportPayload, forWord: boolean): s
   const stdTa = standard === '12' ? '12ஆம் வகுப்பு' : '11ஆம் வகுப்பு';
   const isEn = medium === 'en';
   const isCa = subject === 'ca';
+  const isCa12En = standard === '12' && isCa && isEn;
+  const isCa12Ta = standard === '12' && isCa && !isEn;
   const totalMarks = questions.reduce((sum, q) => sum + q.marks, 0);
   const grouped = Boolean(examMeta?.groupedByPart);
 
@@ -849,11 +872,15 @@ function buildStandaloneMarkup(payload: PaperExportPayload, forWord: boolean): s
       bodyContent += `
         <div class="part-header">
           <span>${escapeHtml(
-            isEn && isCa
-              ? PART_PRINT_TITLES_CA_EN[mark]
-              : isEn && standard === '12'
-                ? PART_PRINT_TITLES_CS12_EN[mark]
-                : PART_PRINT_TITLES[medium][mark]
+            isCa12En
+              ? PART_PRINT_TITLES_CA12_EN[mark]
+              : isEn && isCa
+                ? PART_PRINT_TITLES_CA_EN[mark]
+                : isEn && standard === '12'
+                  ? PART_PRINT_TITLES_CS12_EN[mark]
+                  : isCa12Ta
+                    ? PART_PRINT_TITLES_CA12_TA[mark]
+                    : PART_PRINT_TITLES[medium][mark]
           )}</span>
           <span>(${partQs.length} × ${mark} = ${partTotal} ${isEn ? 'Marks' : 'மதிப்பெண்கள்'})</span>
         </div>

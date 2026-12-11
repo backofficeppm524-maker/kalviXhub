@@ -55,6 +55,8 @@ export const MockTestView: React.FC<MockTestViewProps> = ({
 }) => {
   const isEn = medium === 'en';
   const isCa = subject === 'ca';
+  const isCa12En = standard === '12' && isCa && isEn;
+  const isCa12Ta = standard === '12' && isCa && !isEn;
   const stdEn = standard === '12' ? '12th Standard' : '11th Standard';
   const stdTa = standard === '12' ? '12ஆம் வகுப்பு' : '11ஆம் வகுப்பு';
   const [phase, setPhase] = useState<TestPhase>('setup');
@@ -201,12 +203,24 @@ export const MockTestView: React.FC<MockTestViewProps> = ({
             <p className="text-xs sm:text-sm text-amber-800 dark:text-amber-200">
               {standard === '12'
                 ? isEn
-                  ? '12th Standard Computer Science (English & Tamil Medium) mock tests are ready, or you can switch back to 11th Standard.'
-                  : '12ஆம் வகுப்பு கணினி அறிவியல் (தமிழ் மற்றும் ஆங்கில வழி) மாதிரித் தேர்வு தயாராக உள்ளது, அல்லது 11ஆம் வகுப்பிற்கு மாறலாம்.'
+                  ? '12th Standard Computer Science (English & Tamil Medium) and Computer Applications (English & Tamil Medium) mock tests are ready, or you can switch back to 11th Standard.'
+                  : '12ஆம் வகுப்பு கணினி அறிவியல் (தமிழ் & ஆங்கில வழி) மற்றும் கணினி பயன்பாடுகள் (தமிழ் & ஆங்கில வழி) மாதிரித் தேர்வு தயாராக உள்ளது.'
                 : 'Switch to Tamil Medium or Computer Science to take a mock test.'}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {standard === '12' && (
+              <button
+                type="button"
+                onClick={() => {
+                  onChangeSubject('ca');
+                  onChangeMedium('ta');
+                }}
+                className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold whitespace-nowrap min-h-[38px]"
+              >
+                12th கணினி பயன்பாடுகள் (தமிழ் வழி)
+              </button>
+            )}
             {standard === '12' && (
               <button
                 type="button"
@@ -287,30 +301,42 @@ export const MockTestView: React.FC<MockTestViewProps> = ({
               >
                 <option value={1}>
                   {isEn
-                    ? isCa
-                      ? 'PART – I : Choose the correct answer (1 Mark)'
-                      : standard === '12'
-                        ? 'PART – I : Choose the best answer (1 Mark)'
-                        : 'SECTION – A : Choose the correct answer (1 Mark)'
-                    : 'பகுதி - அ : சரியான விடையைத் தேர்ந்தெடுத்து எழுதுக (1 மதிப்பெண்)'}
+                    ? isCa12En
+                      ? 'PART – I : Choose the best answer (1 Mark)'
+                      : isCa
+                        ? 'PART – I : Choose the correct answer (1 Mark)'
+                        : standard === '12'
+                          ? 'PART – I : Choose the best answer (1 Mark)'
+                          : 'SECTION – A : Choose the correct answer (1 Mark)'
+                    : isCa12Ta
+                      ? 'பகுதி - அ : I. சரியான விடையைத் தேர்ந்தெடுத்து எழுதுக (1 மதிப்பெண்)'
+                      : 'பகுதி - அ : சரியான விடையைத் தேர்ந்தெடுத்து எழுதுக (1 மதிப்பெண்)'}
                 </option>
                 <option value={2}>
                   {isEn
-                    ? isCa
-                      ? 'PART – II : Very Short Answers (2 Marks)'
-                      : standard === '12'
-                        ? 'PART – II : Answer the following questions (2 Marks)'
-                        : 'SECTION – B : Very Short Answers (2 Marks)'
-                    : 'பகுதி - ஆ : குறு வினாக்கள் (2 மதிப்பெண்)'}
+                    ? isCa12En
+                      ? 'PART – II : Short Answers (2 Marks)'
+                      : isCa
+                        ? 'PART – II : Very Short Answers (2 Marks)'
+                        : standard === '12'
+                          ? 'PART – II : Answer the following questions (2 Marks)'
+                          : 'SECTION – B : Very Short Answers (2 Marks)'
+                    : isCa12Ta
+                      ? 'பகுதி - ஆ : II. மூன்று வரிகளில் விடையளிக்கவும் (2 மதிப்பெண்கள்)'
+                      : 'பகுதி - ஆ : குறு வினாக்கள் (2 மதிப்பெண்)'}
                 </option>
                 <option value={3}>
                   {isEn
-                    ? isCa
-                      ? 'PART – III : Short Answers (3 Marks)'
-                      : standard === '12'
-                        ? 'PART – III : Answer the following questions (3 Marks)'
-                        : 'SECTION – C : Short Answers (3 Marks)'
-                    : 'பகுதி - இ : சிறு வினாக்கள் (3 மதிப்பெண்)'}
+                    ? isCa12En
+                      ? 'PART – III : Explain in Brief Answer (3 Marks)'
+                      : isCa
+                        ? 'PART – III : Short Answers (3 Marks)'
+                        : standard === '12'
+                          ? 'PART – III : Answer the following questions (3 Marks)'
+                          : 'SECTION – C : Short Answers (3 Marks)'
+                    : isCa12Ta
+                      ? 'பகுதி - இ : III. ஒரு பத்தியளவில் விடையளிக்கவும் (3 மதிப்பெண்கள்)'
+                      : 'பகுதி - இ : சிறு வினாக்கள் (3 மதிப்பெண்)'}
                 </option>
                 <option value={5}>
                   {isEn
@@ -319,7 +345,9 @@ export const MockTestView: React.FC<MockTestViewProps> = ({
                       : standard === '12'
                         ? 'PART – IV : Answer the following questions (5 Marks)'
                         : 'SECTION – D : Explain in detail (5 Marks)'
-                    : 'பகுதி - ஈ : நெடு வினாக்கள் (5 மதிப்பெண்)'}
+                    : isCa12Ta
+                      ? 'பகுதி - ஈ : IV. ஒரு பக்க அளவில் விடையளிக்கவும் (5 மதிப்பெண்கள்)'
+                      : 'பகுதி - ஈ : நெடு வினாக்கள் (5 மதிப்பெண்)'}
                 </option>
                 <option value="all">
                   {isEn

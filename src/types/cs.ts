@@ -54,7 +54,13 @@ export type DiagramId =
   | 'cs12_l16_line_chart'
   | 'cs12_l16_bar_chart'
   | 'cs12_l16_pie_chart'
-  | 'cs12_l16_toolbar';
+  | 'cs12_l16_toolbar'
+  | 'ca12_l2_polygon_star'
+  | 'ca12_l3_data_models'
+  | 'ca12_l3_er_symbols'
+  | 'ca12_l12_ip_structure'
+  | 'ca12_l12_dns_workflow'
+  | 'ca12_l16_credit_card';
 
 export interface TableBlock {
   caption?: string;
@@ -134,23 +140,6 @@ export interface LessonMeta {
   topicsEn: string[];
 }
 
-export interface SyntaxReminder {
-  labelTa: string;
-  labelEn: string;
-  code: string;
-  noteTa?: string;
-  noteEn?: string;
-}
-
-export interface LessonQuickRevision {
-  lessonId: number;
-  keyConceptsTa: string[];
-  keyConceptsEn: string[];
-  syntaxReminders: SyntaxReminder[];
-  examTipsTa?: string;
-  examTipsEn?: string;
-}
-
 export interface MockTestResult {
   id: string;
   dateIso: string;
@@ -165,20 +154,6 @@ export interface MockTestResult {
   totalMarks: number;
   earnedMarks: number;
   percentage: number;
-}
-
-export interface DailyQuizEntry {
-  id: string;
-  dateKey: string; // YYYY-MM-DD
-  createdAtIso: string;
-  playerName: string;
-  standard: StandardLevel;
-  subject: Subject;
-  medium: Medium;
-  correctCount: number;
-  totalQuestions: number;
-  scorePct: number;
-  timeSeconds: number;
 }
 
 export interface PrintExamMeta {

@@ -85,6 +85,7 @@ export function buildReportCardMetrics(payload: ReportCardPayload): ReportCardMe
   } = payload;
   const isEn = medium === 'en';
   const isCa = subject === 'ca';
+  const isCa12Ta = standard === '12' && isCa && !isEn;
 
   const activeIds = new Set(allQuestions.map((q) => q.id));
   const totalQuestions = allQuestions.length;
@@ -106,12 +107,19 @@ export function buildReportCardMetrics(payload: ReportCardPayload): ReportCardMe
           3: 'SECTION – C (3 Marks)',
           5: 'SECTION – D (5 Marks)',
         }
-    : {
-        1: 'பகுதி - அ (1 மதிப்பெண்)',
-        2: 'பகுதி - ஆ (2 மதிப்பெண்)',
-        3: 'பகுதி - இ (3 மதிப்பெண்)',
-        5: 'பகுதி - ஈ (5 மதிப்பெண்)',
-      };
+      : isCa12Ta
+        ? {
+            1: 'பகுதி - அ : I (1 மதிப்பெண்)',
+            2: 'பகுதி - ஆ : II · மூன்று வரிகளில் (2 மதிப்பெண்கள்)',
+            3: 'பகுதி - இ : III · ஒரு பத்தியளவில் (3 மதிப்பெண்கள்)',
+            5: 'பகுதி - ஈ : IV · ஒரு பக்க அளவில் (5 மதிப்பெண்கள்)',
+          }
+        : {
+            1: 'பகுதி - அ (1 மதிப்பெண்)',
+            2: 'பகுதி - ஆ (2 மதிப்பெண்)',
+            3: 'பகுதி - இ (3 மதிப்பெண்)',
+            5: 'பகுதி - ஈ (5 மதிப்பெண்)',
+          };
 
   const sectionStats: ReportSectionStat[] = ([1, 2, 3, 5] as MarkCategory[]).map((mark) => {
     const qs = allQuestions.filter((q) => q.marks === mark);
@@ -648,8 +656,8 @@ export async function exportReportCardPdf(
 
       const recTitle = isEn ? 'Next Recommended Focus:' : 'அடுத்த பரிந்துரைக்கப்படும் பாடம்:';
       const recBody = isEn
-        ? `Review ${metrics.lowestChapter.label} (${metrics.lowestChapter.pct}% completed) using the Quick-Revision Summary and attempt a 1-Mark Mock Test.`
-        : `${metrics.lowestChapter.label} (${metrics.lowestChapter.pct}% நிறைவு) பாடத்தின் விரைவு மீள்பார்வையைப் படித்து மாதிரித் தேர்வு எழுதவும்.`;
+        ? `Review ${metrics.lowestChapter.label} (${metrics.lowestChapter.pct}% completed) book-back questions and attempt a 1-Mark Mock Test.`
+        : `${metrics.lowestChapter.label} (${metrics.lowestChapter.pct}% நிறைவு) பாடத்தின் பாடநூல் வினாக்களைப் படித்து 1-மதிப்பெண் மாதிரித் தேர்வு எழுதவும்.`;
 
       ctx.font = `700 15px ${FONT_TEXT}`;
       ctx.fillStyle = '#0f172a';

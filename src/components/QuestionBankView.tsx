@@ -61,6 +61,8 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
 }) => {
   const isEn = medium === 'en';
   const isCa = subject === 'ca';
+  const isCa12En = standard === '12' && isCa && isEn;
+  const isCa12Ta = standard === '12' && isCa && !isEn;
   const stdEn = standard === '12' ? '12th Standard' : '11th Standard';
   const stdTa = standard === '12' ? '12ஆம் வகுப்பு' : '11ஆம் வகுப்பு';
   const [lessonFilter, setLessonFilter] = useState<number | 'all'>('all');
@@ -168,25 +170,39 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
               >
                 <option value="all">{isEn ? (isCa || standard === '12' ? 'All Parts' : 'All Sections') : 'அனைத்துப் பகுதிகளும்'}</option>
                 <option value={1}>
-                  {isEn ? (isCa || standard === '12' ? 'PART – I (1 Mark)' : 'SECTION – A (1 Mark)') : 'பகுதி - அ (1 மதிப்பெண்)'}
+                  {isEn
+                    ? isCa || standard === '12'
+                      ? 'PART – I (1 Mark)'
+                      : 'SECTION – A (1 Mark)'
+                    : isCa12Ta
+                      ? 'பகுதி - அ : I. சரியான விடையைத் தேர்ந்தெடுத்து எழுதுக (1 மதிப்பெண்)'
+                      : 'பகுதி - அ (1 மதிப்பெண்)'}
                 </option>
                 <option value={2}>
                   {isEn
-                    ? isCa
-                      ? 'PART – II : Very Short Answers'
-                      : standard === '12'
-                        ? 'PART – II : Answer the following (2M)'
-                        : 'SECTION – B : Very Short Answers'
-                    : 'பகுதி - ஆ : குறு வினாக்கள்'}
+                    ? isCa12En
+                      ? 'PART – II : Short Answers'
+                      : isCa
+                        ? 'PART – II : Very Short Answers'
+                        : standard === '12'
+                          ? 'PART – II : Answer the following (2M)'
+                          : 'SECTION – B : Very Short Answers'
+                    : isCa12Ta
+                      ? 'பகுதி - ஆ : II. மூன்று வரிகளில் விடையளிக்கவும் (2 மதிப்பெண்கள்)'
+                      : 'பகுதி - ஆ : குறு வினாக்கள்'}
                 </option>
                 <option value={3}>
                   {isEn
-                    ? isCa
-                      ? 'PART – III : Short Answers'
-                      : standard === '12'
-                        ? 'PART – III : Answer the following (3M)'
-                        : 'SECTION – C : Short Answers'
-                    : 'பகுதி - இ : சிறு வினாக்கள்'}
+                    ? isCa12En
+                      ? 'PART – III : Explain in Brief Answer'
+                      : isCa
+                        ? 'PART – III : Short Answers'
+                        : standard === '12'
+                          ? 'PART – III : Answer the following (3M)'
+                          : 'SECTION – C : Short Answers'
+                    : isCa12Ta
+                      ? 'பகுதி - இ : III. ஒரு பத்தியளவில் விடையளிக்கவும் (3 மதிப்பெண்கள்)'
+                      : 'பகுதி - இ : சிறு வினாக்கள்'}
                 </option>
                 <option value={5}>
                   {isEn
@@ -195,7 +211,9 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                       : standard === '12'
                         ? 'PART – IV : Answer the following (5M)'
                         : 'SECTION – D : Explain in detail'
-                    : 'பகுதி - ஈ : நெடு வினாக்கள்'}
+                    : isCa12Ta
+                      ? 'பகுதி - ஈ : IV. ஒரு பக்க அளவில் விடையளிக்கவும் (5 மதிப்பெண்கள்)'
+                      : 'பகுதி - ஈ : நெடு வினாக்கள்'}
                 </option>
               </select>
             </div>
@@ -271,8 +289,8 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
             {allQuestions.length === 0 && !onlyBookmarks
               ? standard === '12'
                 ? isEn
-                  ? '12th Standard currently includes Computer Science (English & Tamil Medium – Lessons 1–16).'
-                  : '12ஆம் வகுப்பில் தற்போது கணினி அறிவியல் (தமிழ் மற்றும் ஆங்கில வழி – பாடங்கள் 1–16) முழுமையாக உள்ளது.'
+                  ? '12th Standard includes Computer Science (English & Tamil Medium – Lessons 1–16) and Computer Applications (English & Tamil Medium – Lessons 1–18).'
+                  : '12ஆம் வகுப்பில் கணினி அறிவியல் (தமிழ் & ஆங்கில வழி – பாடங்கள் 1–16) மற்றும் கணினி பயன்பாடுகள் (தமிழ் & ஆங்கில வழி – பாடங்கள் 1–18) முழுமையாக உள்ளன.'
                 : 'Switch to Tamil Medium or English Medium for 11th Standard.'
               : onlyBookmarks
                 ? isEn
@@ -284,6 +302,18 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
           </p>
           {allQuestions.length === 0 && !onlyBookmarks && (
             <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+              {standard === '12' && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onChangeSubject('ca');
+                    onChangeMedium('ta');
+                  }}
+                  className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold whitespace-nowrap"
+                >
+                  12th CA (தமிழ் வழி)
+                </button>
+              )}
               {standard === '12' && (
                 <button
                   type="button"

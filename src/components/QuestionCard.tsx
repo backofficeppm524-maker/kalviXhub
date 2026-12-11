@@ -42,6 +42,7 @@ const MARK_STYLES: Record<
     btnHover: string;
     ring: string;
     labelTa: string;
+    labelTaCa12: string;
     labelEn: string;
     labelEnCa: string;
   }
@@ -52,6 +53,7 @@ const MARK_STYLES: Record<
     btnHover: 'hover:bg-violet-700',
     ring: 'focus-visible:ring-violet-500',
     labelTa: 'பகுதி - அ · 1 மதிப்பெண்',
+    labelTaCa12: 'பகுதி - அ : I · 1 மதிப்பெண்',
     labelEn: 'SECTION – A · 1 Mark',
     labelEnCa: 'PART – I · 1 Mark',
   },
@@ -61,6 +63,7 @@ const MARK_STYLES: Record<
     btnHover: 'hover:bg-blue-700',
     ring: 'focus-visible:ring-blue-500',
     labelTa: 'பகுதி - ஆ · 2 மதிப்பெண்',
+    labelTaCa12: 'பகுதி - ஆ : II · 2 மதிப்பெண்கள்',
     labelEn: 'SECTION – B · 2 Marks',
     labelEnCa: 'PART – II · 2 Marks',
   },
@@ -70,6 +73,7 @@ const MARK_STYLES: Record<
     btnHover: 'hover:bg-emerald-700',
     ring: 'focus-visible:ring-emerald-500',
     labelTa: 'பகுதி - இ · 3 மதிப்பெண்',
+    labelTaCa12: 'பகுதி - இ : III · 3 மதிப்பெண்கள்',
     labelEn: 'SECTION – C · 3 Marks',
     labelEnCa: 'PART – III · 3 Marks',
   },
@@ -79,6 +83,7 @@ const MARK_STYLES: Record<
     btnHover: 'hover:bg-pink-700',
     ring: 'focus-visible:ring-pink-500',
     labelTa: 'பகுதி - ஈ · 5 மதிப்பெண்',
+    labelTaCa12: 'பகுதி - ஈ : IV · 5 மதிப்பெண்கள்',
     labelEn: 'SECTION – D · 5 Marks',
     labelEnCa: 'PART – IV · 5 Marks',
   },
@@ -135,6 +140,8 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
 }) => {
   const isEn = medium === 'en';
   const isCs12En = standard === '12' && subject === 'cs' && isEn;
+  const isCa12En = standard === '12' && subject === 'ca' && isEn;
+  const isCa12Ta = standard === '12' && subject === 'ca' && !isEn;
   const [showAnswer, setShowAnswer] = useState<boolean>(defaultShowAnswer);
   const [localSelectedOption, setLocalSelectedOption] = useState<number | null>(selectedMcqIndex);
 
@@ -240,7 +247,9 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
                   ? subject === 'ca' || isCs12En
                     ? style.labelEnCa
                     : style.labelEn
-                  : style.labelTa}
+                  : isCa12Ta
+                    ? style.labelTaCa12
+                    : style.labelTa}
               </span>
               <span aria-hidden="true">·</span>
               <span>{SOURCE_LABELS[medium][question.source]}</span>
@@ -248,7 +257,7 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
                 <>
                   <span aria-hidden="true">·</span>
                   <span>
-                    {isCs12En && question.oneMarkType === 'mcq'
+                    {(isCs12En || isCa12En) && question.oneMarkType === 'mcq'
                       ? 'Choose the best answer'
                       : ONE_MARK_TYPE_LABELS[medium][question.oneMarkType] || ONE_MARK_TYPE_LABELS[medium].mcq}
                   </span>
