@@ -238,12 +238,14 @@ export default function App() {
   const handleOpenLesson = (lessonId: number, initialMarks: MarkCategory | 'all' = 'all') => {
     setActiveLessonId(lessonId);
     setActiveLessonMarks(initialMarks);
+    setMobileMenuOpen(false);
     setRoute('lesson_detail');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleNavigate = (nextRoute: NavRoute) => {
     setRoute(nextRoute);
+    setMobileMenuOpen(false);
     if (nextRoute !== 'progress') setReportModalOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -297,7 +299,7 @@ export default function App() {
   return (
     <>
       <div
-        className={`min-h-screen flex bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 no-print ${
+        className={`min-h-screen flex bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 no-print overflow-x-clip ${
           fontSize === 'lg' ? 'text-[17px]' : 'text-base'
         }`}
       >

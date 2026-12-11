@@ -36,11 +36,17 @@ interface SidebarProps {
 const MENU_ITEMS: {
   route: NavRoute;
   labelTa: string;
+  subLabelTa?: string;
   labelTaCa12?: string;
+  subLabelTaCa12?: string;
   labelEn: string;
+  subLabelEn?: string;
   labelEnCa?: string;
+  subLabelEnCa?: string;
   labelEnCa12?: string;
+  subLabelEnCa12?: string;
   labelEnCs12?: string;
+  subLabelEnCs12?: string;
   icon: React.ComponentType<{ className?: string }>;
   accent?: string;
 }[] = [
@@ -48,45 +54,69 @@ const MENU_ITEMS: {
   { route: 'lessons', labelTa: 'பாடங்கள்', labelEn: 'Lessons', icon: BookOpen },
   {
     route: 'marks_1',
-    labelTa: 'பகுதி - அ (1 மதிப்பெண்)',
-    labelTaCa12: 'பகுதி - அ : I. சரியான விடை (1 ம.)',
-    labelEn: 'SECTION – A (1 Mark)',
-    labelEnCa: 'PART – I (1 Mark)',
-    labelEnCa12: 'PART – I (1 Mark)',
-    labelEnCs12: 'PART – I (1 Mark)',
+    labelTa: 'பகுதி - அ : சரியான விடையைத் தேர்ந்தெடுத்து எழுதுக',
+    subLabelTa: '(1 மதிப்பெண்)',
+    labelTaCa12: 'பகுதி - அ : I. சரியான விடையைத் தேர்ந்தெடுத்து எழுதுக',
+    subLabelTaCa12: '(1 மதிப்பெண்)',
+    labelEn: 'SECTION – A : Choose the correct answer',
+    subLabelEn: '(1 Mark)',
+    labelEnCa: 'PART – I : Choose the correct answer',
+    subLabelEnCa: '(1 Mark)',
+    labelEnCa12: 'PART - I Choose the best answer',
+    subLabelEnCa12: '(1 Mark)',
+    labelEnCs12: 'PART - I Choose the best answer',
+    subLabelEnCs12: '(1 Mark)',
     icon: CheckSquare,
     accent: 'text-violet-600 dark:text-violet-400',
   },
   {
     route: 'marks_2',
     labelTa: 'பகுதி - ஆ : குறு வினாக்கள்',
-    labelTaCa12: 'பகுதி - ஆ : II. மூன்று வரிகளில் (2 ம.)',
+    subLabelTa: '(2 மதிப்பெண்கள்)',
+    labelTaCa12: 'பகுதி - ஆ : II. மூன்று வரிகளில் விடையளிக்கவும்',
+    subLabelTaCa12: '(2 மதிப்பெண்கள்)',
     labelEn: 'SECTION – B : Very Short Answers',
+    subLabelEn: '(2 Marks)',
     labelEnCa: 'PART – II : Very Short Answers',
+    subLabelEnCa: '(2 Marks)',
     labelEnCa12: 'PART – II : Short Answers',
-    labelEnCs12: 'PART – II : Answer the following (2M)',
+    subLabelEnCa12: '(2 Marks)',
+    labelEnCs12: 'PART – II : Answer the following questions',
+    subLabelEnCs12: '(2 Marks)',
     icon: FileText,
     accent: 'text-blue-600 dark:text-blue-400',
   },
   {
     route: 'marks_3',
     labelTa: 'பகுதி - இ : சிறு வினாக்கள்',
-    labelTaCa12: 'பகுதி - இ : III. ஒரு பத்தியளவில் (3 ம.)',
+    subLabelTa: '(3 மதிப்பெண்கள்)',
+    labelTaCa12: 'பகுதி - இ : III. ஒரு பத்தியளவில் விடையளிக்கவும்',
+    subLabelTaCa12: '(3 மதிப்பெண்கள்)',
     labelEn: 'SECTION – C : Short Answers',
+    subLabelEn: '(3 Marks)',
     labelEnCa: 'PART – III : Short Answers',
+    subLabelEnCa: '(3 Marks)',
     labelEnCa12: 'PART – III : Explain in Brief Answer',
-    labelEnCs12: 'PART – III : Answer the following (3M)',
+    subLabelEnCa12: '(3 Marks)',
+    labelEnCs12: 'PART – III : Answer the following questions',
+    subLabelEnCs12: '(3 Marks)',
     icon: Layers,
     accent: 'text-emerald-600 dark:text-emerald-400',
   },
   {
     route: 'marks_5',
     labelTa: 'பகுதி - ஈ : நெடு வினாக்கள்',
-    labelTaCa12: 'பகுதி - ஈ : IV. ஒரு பக்க அளவில் (5 ம.)',
+    subLabelTa: '(5 மதிப்பெண்கள்)',
+    labelTaCa12: 'பகுதி - ஈ : IV. ஒரு பக்க அளவில் விடையளிக்கவும்',
+    subLabelTaCa12: '(5 மதிப்பெண்கள்)',
     labelEn: 'SECTION – D : Explain in detail',
+    subLabelEn: '(5 Marks)',
     labelEnCa: 'PART – IV : Explain in detail',
+    subLabelEnCa: '(5 Marks)',
     labelEnCa12: 'PART – IV : Explain in detail',
-    labelEnCs12: 'PART – IV : Answer the following (5M)',
+    subLabelEnCa12: '(5 Marks)',
+    labelEnCs12: 'PART – IV : Answer the following questions',
+    subLabelEnCs12: '(5 Marks)',
     icon: ListChecks,
     accent: 'text-pink-600 dark:text-pink-400',
   },
@@ -139,10 +169,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const effectiveRoute = activeRoute === 'lesson_detail' ? 'lessons' : activeRoute;
   const progressPct = totalQuestions > 0 ? Math.round((completedCount / totalQuestions) * 100) : 0;
 
-  const content = (
-    <div className="flex flex-col h-full bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800">
+  const renderContent = (isMobileDrawer: boolean) => (
+    <div
+      className={`flex flex-col bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 ${
+        isMobileDrawer
+          ? 'h-full overflow-y-auto overflow-x-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
+          : 'min-h-full'
+      }`}
+    >
       {/* Brand Header */}
-      <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-start justify-between gap-2">
+      <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-start justify-between gap-2">
         <button
           type="button"
           onClick={() => {
@@ -155,7 +191,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             src="/assets/aistudio/KalviX_Hub_Education_Emblem_5c6d4810.png"
             alt="KalviX Hub Logo"
             referrerPolicy="no-referrer"
-            className="w-24 h-24 sm:w-28 sm:h-28 rounded-full object-cover bg-white shadow-md ring-2 ring-violet-200 dark:ring-slate-700 shrink-0 mb-2.5"
+            className="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover bg-white shadow-md ring-2 ring-violet-200 dark:ring-slate-700 shrink-0 mb-2"
           />
           <div className="space-y-0.5 min-w-0">
             <div className="text-xl font-black tracking-wide text-slate-900 dark:text-white leading-tight">
@@ -241,7 +277,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
-            {isEn ? 'Computer App.' : 'கணினி பயன்பாடுகள்'}
+            {isEn ? 'Computer Applications' : 'கணினி பயன்பாடுகள்'}
           </button>
         </div>
 
@@ -277,12 +313,43 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       {/* Navigation Links */}
       <nav
-        className="flex-1 overflow-y-auto px-3 py-4 space-y-1"
+        className="flex-1 px-3 py-2.5 space-y-1"
         aria-label={isEn ? 'Main Navigation' : 'முதன்மைப் பட்டியல்'}
       >
         {MENU_ITEMS.map((item) => {
           const Icon = item.icon;
           const isActive = effectiveRoute === item.route;
+          const primaryLabel =
+            item.route === 'lessons'
+              ? isEn
+                ? `Lessons 1–${lessonCount}`
+                : `பாடங்கள் 1–${lessonCount}`
+              : isEn
+                ? standard === '12' && isCa && item.labelEnCa12
+                  ? item.labelEnCa12
+                  : isCa && item.labelEnCa
+                    ? item.labelEnCa
+                    : standard === '12' && !isCa && item.labelEnCs12
+                      ? item.labelEnCs12
+                      : item.labelEn
+                : standard === '12' && isCa && item.labelTaCa12
+                  ? item.labelTaCa12
+                  : item.labelTa;
+
+          const subLabel =
+            item.route === 'lessons'
+              ? undefined
+              : isEn
+                ? standard === '12' && isCa && item.subLabelEnCa12
+                  ? item.subLabelEnCa12
+                  : isCa && item.subLabelEnCa
+                    ? item.subLabelEnCa
+                    : standard === '12' && !isCa && item.subLabelEnCs12
+                      ? item.subLabelEnCs12
+                      : item.subLabelEn
+                : standard === '12' && isCa && item.subLabelTaCa12
+                  ? item.subLabelTaCa12
+                  : item.subLabelTa;
 
           return (
             <button
@@ -292,34 +359,21 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 onNavigate(item.route);
                 onCloseMobile();
               }}
-              className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-[13px] font-semibold transition-colors min-h-[42px] text-left ${
+              className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-[12.5px] font-semibold transition-colors min-h-[38px] text-left ${
                 isActive
                   ? 'bg-violet-600 text-white shadow-xs'
-                  : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80'
+                  : 'text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/80'
               }`}
             >
-              <span className="flex items-center gap-2.5">
+              <span className="flex items-center gap-2.5 min-w-0">
                 <Icon
                   className={`w-4 h-4 shrink-0 ${
                     isActive ? 'text-white' : item.accent || 'text-slate-500 dark:text-slate-400'
                   }`}
                 />
-                <span className="leading-snug">
-                  {item.route === 'lessons'
-                    ? isEn
-                      ? `Lessons 1–${lessonCount}`
-                      : `பாடங்கள் 1–${lessonCount}`
-                    : isEn
-                      ? standard === '12' && isCa && item.labelEnCa12
-                        ? item.labelEnCa12
-                        : isCa && item.labelEnCa
-                          ? item.labelEnCa
-                          : standard === '12' && !isCa && item.labelEnCs12
-                            ? item.labelEnCs12
-                            : item.labelEn
-                      : standard === '12' && isCa && item.labelTaCa12
-                        ? item.labelTaCa12
-                        : item.labelTa}
+                <span className="leading-snug break-words">
+                  <span className="block">{primaryLabel}</span>
+                  {subLabel && <span className="block">{subLabel}</span>}
                 </span>
               </span>
               {item.route === 'bookmarks' && bookmarkCount > 0 && (
@@ -359,9 +413,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   return (
     <>
-      {/* Desktop Fixed Sidebar */}
-      <aside className="hidden lg:block w-72 shrink-0 h-screen sticky top-0 no-print">
-        {content}
+      {/* Desktop Sidebar (full height, no internal scrollbar) */}
+      <aside className="hidden lg:flex lg:flex-col w-[348px] xl:w-[364px] shrink-0 bg-white dark:bg-slate-900 no-print">
+        {renderContent(false)}
       </aside>
 
       {/* Mobile Drawer Sidebar */}
@@ -372,8 +426,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
             onClick={onCloseMobile}
             aria-hidden="true"
           />
-          <aside className="relative w-80 max-w-[88vw] h-full z-10 shadow-2xl">
-            {content}
+          <aside className="relative w-[348px] max-w-[90vw] h-full z-10 shadow-2xl">
+            {renderContent(true)}
           </aside>
         </div>
       )}
