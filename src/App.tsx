@@ -9,6 +9,7 @@ import { MockTestView } from './components/MockTestView';
 import { PrintModalAction, PrintPreviewModal } from './components/PrintPreviewModal';
 import { PrintSheet } from './components/PrintSheet';
 import { ProgressView, SettingsView } from './components/ProgressAndSettingsViews';
+import { PublicPapersView } from './components/PublicPapersView';
 import { QuestionBankView } from './components/QuestionBankView';
 import { Sidebar } from './components/Sidebar';
 import { getLessonsMeta, getQuestionsBySubjectAndMedium } from './data/lessons';
@@ -662,6 +663,23 @@ export default function App() {
                 onChangeStandard={handleChangeStandard}
                 onChangeMedium={setMedium}
                 onChangeSubject={handleChangeSubject}
+                onPrintRequest={handlePrintRequest}
+              />
+            )}
+
+            {route === 'public_papers' && (
+              <PublicPapersView
+                standard={standard}
+                medium={medium}
+                subject={subject}
+                onChangeStandard={handleChangeStandard}
+                onChangeMedium={setMedium}
+                onChangeSubject={handleChangeSubject}
+                bookmarkedIds={bookmarkedIds}
+                completedIds={completedIds}
+                defaultShowAnswer={defaultShowAnswer}
+                onToggleBookmark={handleToggleBookmark}
+                onToggleCompleted={handleToggleCompleted}
                 onPrintRequest={handlePrintRequest}
               />
             )}

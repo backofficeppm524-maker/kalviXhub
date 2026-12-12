@@ -6,7 +6,34 @@ export type StandardLevel = '11' | '12';
 
 export type MarkCategory = 1 | 2 | 3 | 5;
 
-export type QuestionSource = 'book_back' | 'additional' | 'model';
+export type QuestionSource = 'book_back' | 'additional' | 'model' | 'public_exam';
+
+export type PublicExamSessionId =
+  | 'mar_2020'
+  | 'sep_2020'
+  | 'may_2021'
+  | 'sep_2021'
+  | 'may_2022'
+  | 'jul_2022'
+  | 'mar_2023'
+  | 'jun_2023'
+  | 'mar_2024'
+  | 'jun_2024'
+  | 'jul_2024'
+  | 'mar_2025'
+  | 'jun_2025'
+  | 'mar_2026'
+  | 'jun_2026';
+
+export interface PublicExamSessionMeta {
+  id: PublicExamSessionId;
+  labelEn: string;
+  labelTa: string;
+  year: number;
+  durationEn: string;
+  durationTa: string;
+  totalMarks: number;
+}
 
 export type OneMarkType = 'mcq' | 'fill' | 'tf' | 'odd';
 
@@ -85,6 +112,10 @@ export interface Question {
   source: QuestionSource;
   oneMarkType?: OneMarkType;
   numberInSection: number;
+  choiceTag?: 'a' | 'b';
+  choicePairNumber?: number;
+  publicSessionLabel?: string;
+  publicQuestionNumber?: number;
   question: string;
   questionCode?: string;
   questionDiagram?: DiagramId;
@@ -164,6 +195,11 @@ export interface PrintExamMeta {
   examTitle?: string;
   duration?: string;
   groupedByPart?: boolean;
+  isPublicExam?: boolean;
+  publicPaperSubtitle?: string;
+  customTotalMarks?: number;
+  partInstructions?: Partial<Record<MarkCategory, string>>;
+  isAllYearsBundle?: boolean;
 }
 
 export type NavRoute =
@@ -175,6 +211,7 @@ export type NavRoute =
   | 'marks_3'
   | 'marks_5'
   | 'custom_paper'
+  | 'public_papers'
   | 'mock_test'
   | 'bookmarks'
   | 'progress'

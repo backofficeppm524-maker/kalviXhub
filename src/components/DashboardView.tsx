@@ -20,6 +20,7 @@ import {
   Network,
   Package,
   Repeat,
+  ScrollText,
   Shapes,
   ShieldCheck,
   Sigma,
@@ -331,6 +332,14 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           >
             <FileSpreadsheet className="w-4 h-4 shrink-0" />
             <span>{isEn ? 'Custom Question Paper' : 'தனிப்பயன் வினாத்தாள்'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigate('public_papers')}
+            className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold transition-colors whitespace-nowrap shrink-0 min-h-[40px] inline-flex items-center gap-1.5"
+          >
+            <ScrollText className="w-4 h-4 shrink-0" />
+            <span>{isEn ? 'Public Papers (2020–26)' : 'பொதுத்தேர்வு வினாத்தாள்கள் (2020–26)'}</span>
           </button>
           <button
             type="button"

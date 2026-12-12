@@ -11,6 +11,7 @@ import {
   Info,
   Layers,
   ListChecks,
+  ScrollText,
   Settings,
   X,
 } from 'lucide-react';
@@ -126,6 +127,13 @@ const MENU_ITEMS: {
     labelEn: 'Custom Question Paper',
     icon: FileSpreadsheet,
     accent: 'text-cyan-600 dark:text-cyan-400',
+  },
+  {
+    route: 'public_papers',
+    labelTa: 'பொதுத்தேர்வு வினாத்தாள்கள் (2020–26)',
+    labelEn: 'Public Exam Papers (2020–26)',
+    icon: ScrollText,
+    accent: 'text-indigo-600 dark:text-indigo-400',
   },
   {
     route: 'mock_test',

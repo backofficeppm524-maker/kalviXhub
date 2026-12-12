@@ -15,6 +15,7 @@ import { DiagramRenderer } from './DiagramRenderer';
 interface QuestionCardProps {
   question: Question;
   displayIndex: number;
+  displayLabel?: string;
   totalInList?: number;
   isBookmarked: boolean;
   isCompleted: boolean;
@@ -94,11 +95,13 @@ const SOURCE_LABELS: Record<Medium, Record<QuestionSource, string>> = {
     book_back: 'பாடநூல் வினா',
     additional: 'பாடநூல் வினா',
     model: 'பாடநூல் வினா',
+    public_exam: 'அரசு பொதுத்தேர்வு',
   },
   en: {
     book_back: 'Book Back Question',
     additional: 'Book Back Question',
     model: 'Book Back Question',
+    public_exam: 'Govt. Public Exam',
   },
 };
 
@@ -120,6 +123,7 @@ const ONE_MARK_TYPE_LABELS: Record<Medium, Record<string, string>> = {
 export const QuestionCard: React.FC<QuestionCardProps> = ({
   question,
   displayIndex,
+  displayLabel,
   totalInList,
   isBookmarked,
   isCompleted,
@@ -222,9 +226,11 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
         {/* Card Header: Number Badge + Question + Quick Actions */}
         <div className="flex items-start gap-3.5">
           <span
-            className={`shrink-0 w-8 h-8 rounded-lg flex items-center justify-center font-mono text-sm font-bold tabular-nums shadow-xs ${style.badgeBg}`}
+            className={`shrink-0 ${
+              displayLabel ? 'min-w-8 h-8 px-1.5 text-xs sm:text-sm' : 'w-8 h-8 text-sm'
+            } rounded-lg flex items-center justify-center font-mono font-bold tabular-nums shadow-xs ${style.badgeBg}`}
           >
-            {displayIndex}
+            {displayLabel || displayIndex}
           </span>
 
           <div className="flex-1 min-w-0">
@@ -233,6 +239,12 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
               {showLessonTag && lessonTitle && (
                 <>
                   <span className="text-slate-700 dark:text-slate-200 font-semibold">{lessonTitle}</span>
+                  <span aria-hidden="true">·</span>
+                </>
+              )}
+              {question.publicSessionLabel && (
+                <>
+                  <span className="text-slate-700 dark:text-slate-200 font-semibold">{question.publicSessionLabel}</span>
                   <span aria-hidden="true">·</span>
                 </>
               )}

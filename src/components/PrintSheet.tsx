@@ -69,16 +69,41 @@ export const PrintSheetContent: React.FC<PrintSheetProps> = ({
   const isCa12Ta = standard === '12' && isCa && !isEn;
   const stdEn = standard === '12' ? '12th Standard' : '11th Standard';
   const stdTa = standard === '12' ? '12ஆம் வகுப்பு' : '11ஆம் வகுப்பு';
-  const totalMarks = questions.reduce((sum, q) => sum + q.marks, 0);
+  const totalMarks = examMeta?.customTotalMarks ?? questions.reduce((sum, q) => sum + q.marks, 0);
   const grouped = Boolean(examMeta?.groupedByPart);
+  const isPublicExam = Boolean(examMeta?.isPublicExam);
+  const isBundle = Boolean(examMeta?.isAllYearsBundle);
 
-  const renderQuestionBlock = (q: Question, displayNum: number) => (
-    <div key={q.id} className="print-break-avoid border-b border-slate-200 pb-3">
-      <div className="font-bold text-sm text-slate-900 whitespace-pre-line">
-        {displayNum}.{' '}
-        {!grouped ? `[${q.marks} ${isEn ? (q.marks === 1 ? 'Mark' : 'Marks') : 'மதிப்பெண்'}] ` : ''}
-        {q.question}
-      </div>
+  const formatBoardNum = (q: Question, fallbackNum: number): string => {
+    if (isPublicExam && !isBundle && q.publicQuestionNumber !== undefined) {
+      if (q.choiceTag) {
+        return `${q.publicQuestionNumber}. (${q.choiceTag === 'a' ? (isEn ? 'a' : 'அ') : isEn ? 'b' : 'ஆ'})`;
+      }
+      return `${q.publicQuestionNumber}.`;
+    }
+    return `${fallbackNum}.`;
+  };
+
+  const renderQuestionBlock = (q: Question, displayNum: number) => {
+    const bundlePrefix =
+      isBundle && q.publicSessionLabel
+        ? `[${q.publicSessionLabel}${
+            q.publicQuestionNumber !== undefined
+              ? ` · Q${q.publicQuestionNumber}${
+                  q.choiceTag ? `(${q.choiceTag === 'a' ? (isEn ? 'a' : 'அ') : isEn ? 'b' : 'ஆ'})` : ''
+                }`
+              : ''
+          }] `
+        : '';
+
+    return (
+      <div key={q.id} className="print-break-avoid border-b border-slate-200 pb-3">
+        <div className="font-bold text-sm text-slate-900 whitespace-pre-line">
+          {formatBoardNum(q, displayNum)}{' '}
+          {!grouped ? `[${q.marks} ${isEn ? (q.marks === 1 ? 'Mark' : 'Marks') : 'மதிப்பெண்'}] ` : ''}
+          {bundlePrefix}
+          {q.question}
+        </div>
 
       {q.questionCode && (
         <pre className="mt-1.5 bg-slate-100 p-2 rounded text-xs font-mono border border-slate-300 overflow-x-auto">
@@ -233,7 +258,8 @@ export const PrintSheetContent: React.FC<PrintSheetProps> = ({
         </div>
       )}
     </div>
-  );
+    );
+  };
 
   let runningNum = 0;
 
@@ -246,13 +272,14 @@ export const PrintSheetContent: React.FC<PrintSheetProps> = ({
           </div>
         )}
         <div className={`${grouped ? 'text-center' : ''} text-xs font-bold text-slate-600`}>
-          {isCa
-            ? isEn
-              ? `${stdEn} · Computer Applications · English Medium (Samacheer Kalvi 2026–2027)`
-              : `${stdTa} · கணினி பயன்பாடுகள் · தமிழ் வழி (சமச்சீர் கல்வி 2026–2027)`
-            : isEn
-              ? `${stdEn} · Computer Science · English Medium (Samacheer Kalvi 2026–2027)`
-              : `${stdTa} · கணினி அறிவியல் · தமிழ் வழி (சமச்சீர் கல்வி 2026–2027)`}
+          {examMeta?.publicPaperSubtitle ||
+            (isCa
+              ? isEn
+                ? `${stdEn} · Computer Applications · English Medium (Samacheer Kalvi 2026–2027)`
+                : `${stdTa} · கணினி பயன்பாடுகள் · தமிழ் வழி (சமச்சீர் கல்வி 2026–2027)`
+              : isEn
+                ? `${stdEn} · Computer Science · English Medium (Samacheer Kalvi 2026–2027)`
+                : `${stdTa} · கணினி அறிவியல் · தமிழ் வழி (சமச்சீர் கல்வி 2026–2027)`)}
         </div>
         <h1 className={`${grouped ? 'text-center' : ''} text-xl font-extrabold text-slate-900 mt-1`}>
           {examMeta?.examTitle || title}
@@ -292,29 +319,54 @@ export const PrintSheetContent: React.FC<PrintSheetProps> = ({
             const partQs = questions.filter((q) => q.marks === mark);
             if (partQs.length === 0) return null;
             const partTotal = partQs.length * mark;
+            const customInst = examMeta?.partInstructions?.[mark];
 
             return (
               <section key={mark} className="space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700 pb-1">
-                  <h2 className="text-sm font-extrabold text-slate-900">
-                    {isCa12En
-                      ? PART_PRINT_TITLES_CA12_EN[mark]
-                      : isEn && isCa
-                        ? PART_PRINT_TITLES_CA_EN[mark]
-                        : isEn && standard === '12'
-                          ? PART_PRINT_TITLES_CS12_EN[mark]
-                          : isCa12Ta
-                            ? PART_PRINT_TITLES_CA12_TA[mark]
-                            : PART_PRINT_TITLES[medium][mark]}
-                  </h2>
-                  <span className="text-xs font-bold text-slate-800">
-                    ({partQs.length} × {mark} = {partTotal} {isEn ? 'Marks' : 'மதிப்பெண்கள்'})
-                  </span>
+                <div className="border-b border-slate-700 pb-1.5 space-y-0.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h2 className="text-sm font-extrabold text-slate-900">
+                      {isCa12En
+                        ? PART_PRINT_TITLES_CA12_EN[mark]
+                        : isEn && isCa
+                          ? PART_PRINT_TITLES_CA_EN[mark]
+                          : isEn && standard === '12'
+                            ? PART_PRINT_TITLES_CS12_EN[mark]
+                            : isCa12Ta
+                              ? PART_PRINT_TITLES_CA12_TA[mark]
+                              : PART_PRINT_TITLES[medium][mark]}
+                    </h2>
+                    {!customInst && (
+                      <span className="text-xs font-bold text-slate-800">
+                        ({partQs.length} × {mark} = {partTotal} {isEn ? 'Marks' : 'மதிப்பெண்கள்'})
+                      </span>
+                    )}
+                  </div>
+                  {customInst && (
+                    <p className="text-xs font-bold text-slate-700">{customInst}</p>
+                  )}
                 </div>
                 <div className="space-y-3">
-                  {partQs.map((q) => {
+                  {partQs.map((q, idx) => {
                     runningNum += 1;
-                    return renderQuestionBlock(q, runningNum);
+                    const nextQ = partQs[idx + 1];
+                    const showOrDivider =
+                      isPublicExam &&
+                      q.choiceTag === 'a' &&
+                      nextQ?.choiceTag === 'b' &&
+                      q.choicePairNumber !== undefined &&
+                      q.choicePairNumber === nextQ.choicePairNumber;
+
+                    return (
+                      <React.Fragment key={q.id}>
+                        {renderQuestionBlock(q, runningNum)}
+                        {showOrDivider && (
+                          <div className="text-center text-xs font-extrabold tracking-widest text-slate-700 py-0.5">
+                            {isEn ? '( OR )' : '( அல்லது )'}
+                          </div>
+                        )}
+                      </React.Fragment>
+                    );
                   })}
                 </div>
               </section>

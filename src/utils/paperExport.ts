@@ -399,8 +399,20 @@ export async function exportQuestionPaperPdf(
       }
     };
 
-    const totalMarks = questions.reduce((sum, q) => sum + q.marks, 0);
+    const totalMarks = examMeta?.customTotalMarks ?? questions.reduce((sum, q) => sum + q.marks, 0);
     const grouped = Boolean(examMeta?.groupedByPart);
+    const isPublicExam = Boolean(examMeta?.isPublicExam);
+    const isBundle = Boolean(examMeta?.isAllYearsBundle);
+
+    const formatBoardNum = (q: Question, fallbackNum: number): string => {
+      if (isPublicExam && !isBundle && q.publicQuestionNumber !== undefined) {
+        if (q.choiceTag) {
+          return `${q.publicQuestionNumber}. (${q.choiceTag === 'a' ? (isEn ? 'a' : 'அ') : isEn ? 'b' : 'ஆ'})`;
+        }
+        return `${q.publicQuestionNumber}.`;
+      }
+      return `${fallbackNum}.`;
+    };
 
     // Header
     if (examMeta?.schoolName) {
@@ -416,13 +428,14 @@ export async function exportQuestionPaperPdf(
     }
 
     drawWrappedLines(
-      isCa
-        ? isEn
-          ? `${stdEn} · Computer Applications · English Medium (Samacheer Kalvi 2026–2027)`
-          : `${stdTa} · கணினி பயன்பாடுகள் · தமிழ் வழி (சமச்சீர் கல்வி 2026–2027)`
-        : isEn
-          ? `${stdEn} · Computer Science · English Medium (Samacheer Kalvi 2026–2027)`
-          : `${stdTa} · கணினி அறிவியல் · தமிழ் வழி (சமச்சீர் கல்வி 2026–2027)`,
+      examMeta?.publicPaperSubtitle ||
+        (isCa
+          ? isEn
+            ? `${stdEn} · Computer Applications · English Medium (Samacheer Kalvi 2026–2027)`
+            : `${stdTa} · கணினி பயன்பாடுகள் · தமிழ் வழி (சமச்சீர் கல்வி 2026–2027)`
+          : isEn
+            ? `${stdEn} · Computer Science · English Medium (Samacheer Kalvi 2026–2027)`
+            : `${stdTa} · கணினி அறிவியல் · தமிழ் வழி (சமச்சீர் கல்வி 2026–2027)`),
       grouped ? PAGE_W / 2 : MARGIN_X,
       CONTENT_W,
       `700 18px ${FONT_TEXT}`,
@@ -506,7 +519,17 @@ export async function exportQuestionPaperPdf(
       const markTag = !grouped
         ? `[${q.marks} ${isEn ? (q.marks === 1 ? 'Mark' : 'Marks') : 'மதிப்பெண்'}] `
         : '';
-      const qHeader = `${displayNum}. ${markTag}${q.question}`;
+      const bundlePrefix =
+        isBundle && q.publicSessionLabel
+          ? `[${q.publicSessionLabel}${
+              q.publicQuestionNumber !== undefined
+                ? ` · Q${q.publicQuestionNumber}${
+                    q.choiceTag ? `(${q.choiceTag === 'a' ? (isEn ? 'a' : 'அ') : isEn ? 'b' : 'ஆ'})` : ''
+                  }`
+                : ''
+            }] `
+          : '';
+      const qHeader = `${formatBoardNum(q, displayNum)} ${markTag}${bundlePrefix}${q.question}`;
       drawWrappedLines(qHeader, MARGIN_X, CONTENT_W, `700 20px ${FONT_TEXT}`, '#0f172a', 30);
       y += 4;
 
@@ -656,35 +679,38 @@ export async function exportQuestionPaperPdf(
         const partQs = questions.filter((q) => q.marks === mark);
         if (partQs.length === 0) continue;
         const partTotal = partQs.length * mark;
+        const customInst = examMeta?.partInstructions?.[mark];
+        const partTitleText = isCa12En
+          ? PART_PRINT_TITLES_CA12_EN[mark]
+          : isEn && isCa
+            ? PART_PRINT_TITLES_CA_EN[mark]
+            : isEn && standard === '12'
+              ? PART_PRINT_TITLES_CS12_EN[mark]
+              : isCa12Ta
+                ? PART_PRINT_TITLES_CA12_TA[mark]
+                : PART_PRINT_TITLES[medium][mark];
 
-        ensureSpace(60);
+        ensureSpace(customInst ? 82 : 60);
         y += 6;
-        ctx.font = `800 19px ${FONT_TEXT}`;
-        ctx.fillStyle = '#0f172a';
-        ctx.textAlign = 'left';
-        ctx.fillText(
-          isCa12En
-            ? PART_PRINT_TITLES_CA12_EN[mark]
-            : isEn && isCa
-              ? PART_PRINT_TITLES_CA_EN[mark]
-              : isEn && standard === '12'
-                ? PART_PRINT_TITLES_CS12_EN[mark]
-                : isCa12Ta
-                  ? PART_PRINT_TITLES_CA12_TA[mark]
-                  : PART_PRINT_TITLES[medium][mark],
-          MARGIN_X,
-          y,
-          CONTENT_W - 250
-        );
-        ctx.font = `700 18px ${FONT_TEXT}`;
-        ctx.textAlign = 'right';
-        ctx.fillText(
-          `(${partQs.length} × ${mark} = ${partTotal} ${isEn ? 'Marks' : 'மதிப்பெண்கள்'})`,
-          PAGE_W - MARGIN_X,
-          y + 2
-        );
-        ctx.textAlign = 'left';
-        y += 30;
+        if (customInst) {
+          drawWrappedLines(partTitleText, MARGIN_X, CONTENT_W, `800 19px ${FONT_TEXT}`, '#0f172a', 26);
+          drawWrappedLines(customInst, MARGIN_X, CONTENT_W, `700 16px ${FONT_TEXT}`, '#334155', 22);
+          y += 4;
+        } else {
+          ctx.font = `800 19px ${FONT_TEXT}`;
+          ctx.fillStyle = '#0f172a';
+          ctx.textAlign = 'left';
+          ctx.fillText(partTitleText, MARGIN_X, y, CONTENT_W - 250);
+          ctx.font = `700 18px ${FONT_TEXT}`;
+          ctx.textAlign = 'right';
+          ctx.fillText(
+            `(${partQs.length} × ${mark} = ${partTotal} ${isEn ? 'Marks' : 'மதிப்பெண்கள்'})`,
+            PAGE_W - MARGIN_X,
+            y + 2
+          );
+          ctx.textAlign = 'left';
+          y += 30;
+        }
 
         ctx.strokeStyle = '#334155';
         ctx.lineWidth = 1.5;
@@ -694,9 +720,26 @@ export async function exportQuestionPaperPdf(
         ctx.stroke();
         y += 14;
 
-        for (const q of partQs) {
+        for (let idx = 0; idx < partQs.length; idx++) {
+          const q = partQs[idx];
+          const nextQ = partQs[idx + 1];
           runningNum += 1;
           await renderQuestionToCanvas(q, runningNum);
+          if (
+            isPublicExam &&
+            q.choiceTag === 'a' &&
+            nextQ?.choiceTag === 'b' &&
+            q.choicePairNumber !== undefined &&
+            q.choicePairNumber === nextQ.choicePairNumber
+          ) {
+            ensureSpace(28);
+            ctx.font = `800 17px ${FONT_TEXT}`;
+            ctx.fillStyle = '#334155';
+            ctx.textAlign = 'center';
+            ctx.fillText(isEn ? '( OR )' : '( அல்லது )', PAGE_W / 2, y - 2);
+            ctx.textAlign = 'left';
+            y += 24;
+          }
         }
       }
     } else {
@@ -758,8 +801,20 @@ function buildStandaloneMarkup(payload: PaperExportPayload, forWord: boolean): s
   const isCa = subject === 'ca';
   const isCa12En = standard === '12' && isCa && isEn;
   const isCa12Ta = standard === '12' && isCa && !isEn;
-  const totalMarks = questions.reduce((sum, q) => sum + q.marks, 0);
+  const totalMarks = examMeta?.customTotalMarks ?? questions.reduce((sum, q) => sum + q.marks, 0);
   const grouped = Boolean(examMeta?.groupedByPart);
+  const isPublicExam = Boolean(examMeta?.isPublicExam);
+  const isBundle = Boolean(examMeta?.isAllYearsBundle);
+
+  const formatBoardNum = (q: Question, fallbackNum: number): string => {
+    if (isPublicExam && !isBundle && q.publicQuestionNumber !== undefined) {
+      if (q.choiceTag) {
+        return `${q.publicQuestionNumber}. (${q.choiceTag === 'a' ? (isEn ? 'a' : 'அ') : isEn ? 'b' : 'ஆ'})`;
+      }
+      return `${q.publicQuestionNumber}.`;
+    }
+    return `${fallbackNum}.`;
+  };
 
   const renderTableHtml = (tbl: TableBlock) => `
     <table>
@@ -790,9 +845,19 @@ function buildStandaloneMarkup(payload: PaperExportPayload, forWord: boolean): s
     const markTag = !grouped
       ? `[${q.marks} ${isEn ? (q.marks === 1 ? 'Mark' : 'Marks') : 'மதிப்பெண்'}] `
       : '';
+    const bundlePrefix =
+      isBundle && q.publicSessionLabel
+        ? `[${escapeHtml(q.publicSessionLabel)}${
+            q.publicQuestionNumber !== undefined
+              ? ` · Q${q.publicQuestionNumber}${
+                  q.choiceTag ? `(${q.choiceTag === 'a' ? (isEn ? 'a' : 'அ') : isEn ? 'b' : 'ஆ'})` : ''
+                }`
+              : ''
+          }] `
+        : '';
     parts.push(`<div class="q-block">`);
     parts.push(
-      `<div class="q-title">${displayNum}. ${markTag}${escapeHtml(
+      `<div class="q-title">${escapeHtml(formatBoardNum(q, displayNum))} ${markTag}${bundlePrefix}${escapeHtml(
         q.question
       ).replace(/\n/g, '<br/>')}</div>`
     );
@@ -869,25 +934,42 @@ function buildStandaloneMarkup(payload: PaperExportPayload, forWord: boolean): s
       const partQs = questions.filter((q) => q.marks === mark);
       if (partQs.length === 0) continue;
       const partTotal = partQs.length * mark;
-      bodyContent += `
+      const customInst = examMeta?.partInstructions?.[mark];
+      const partTitle = isCa12En
+        ? PART_PRINT_TITLES_CA12_EN[mark]
+        : isEn && isCa
+          ? PART_PRINT_TITLES_CA_EN[mark]
+          : isEn && standard === '12'
+            ? PART_PRINT_TITLES_CS12_EN[mark]
+            : isCa12Ta
+              ? PART_PRINT_TITLES_CA12_TA[mark]
+              : PART_PRINT_TITLES[medium][mark];
+      bodyContent += customInst
+        ? `
+        <div class="part-header-col">
+          <div>${escapeHtml(partTitle)}</div>
+          <div class="part-inst">${escapeHtml(customInst)}</div>
+        </div>
+      `
+        : `
         <div class="part-header">
-          <span>${escapeHtml(
-            isCa12En
-              ? PART_PRINT_TITLES_CA12_EN[mark]
-              : isEn && isCa
-                ? PART_PRINT_TITLES_CA_EN[mark]
-                : isEn && standard === '12'
-                  ? PART_PRINT_TITLES_CS12_EN[mark]
-                  : isCa12Ta
-                    ? PART_PRINT_TITLES_CA12_TA[mark]
-                    : PART_PRINT_TITLES[medium][mark]
-          )}</span>
+          <span>${escapeHtml(partTitle)}</span>
           <span>(${partQs.length} × ${mark} = ${partTotal} ${isEn ? 'Marks' : 'மதிப்பெண்கள்'})</span>
         </div>
       `;
-      partQs.forEach((q) => {
+      partQs.forEach((q, idx) => {
         runningNum += 1;
         bodyContent += renderQuestionHtml(q, runningNum);
+        const nextQ = partQs[idx + 1];
+        if (
+          isPublicExam &&
+          q.choiceTag === 'a' &&
+          nextQ?.choiceTag === 'b' &&
+          q.choicePairNumber !== undefined &&
+          q.choicePairNumber === nextQ.choicePairNumber
+        ) {
+          bodyContent += `<div class="or-sep">${isEn ? '( OR )' : '( அல்லது )'}</div>`;
+        }
       });
     }
   } else {
@@ -911,6 +993,9 @@ function buildStandaloneMarkup(payload: PaperExportPayload, forWord: boolean): s
   h1 { font-size: 20px; font-weight: 800; margin: 6px 0; }
   .meta-row { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; border-top: 1px solid #cbd5e1; padding-top: 6px; margin-top: 6px; }
   .part-header { display: flex; justify-content: space-between; border-bottom: 1.5px solid #334155; padding-bottom: 4px; margin: 18px 0 10px; font-weight: 800; font-size: 14px; }
+  .part-header-col { border-bottom: 1.5px solid #334155; padding-bottom: 5px; margin: 18px 0 10px; font-weight: 800; font-size: 14px; }
+  .part-inst { font-size: 12px; font-weight: 700; color: #334155; margin-top: 2px; }
+  .or-sep { text-align: center; font-weight: 800; font-size: 12px; letter-spacing: 0.08em; color: #334155; margin: 4px 0 10px; }
   .q-block { border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 12px; page-break-inside: avoid; }
   .q-title { font-weight: 700; font-size: 14px; }
   .q-after { font-weight: 700; font-size: 13px; margin-top: 6px; }
@@ -930,15 +1015,16 @@ function buildStandaloneMarkup(payload: PaperExportPayload, forWord: boolean): s
 ${forWord ? '' : `<div class="toolbar"><button class="btn" onclick="window.print()">${isEn ? 'Print / Save as PDF' : 'அச்சிடு / Save as PDF'}</button></div>`}
 <header>
   ${examMeta?.schoolName ? `<div class="school">${escapeHtml(examMeta.schoolName)}</div>` : ''}
-  <div class="sub">${
-    isCa
-      ? isEn
-        ? `${stdEn} · Computer Applications · English Medium (Samacheer Kalvi 2026–2027)`
-        : `${stdTa} · கணினி பயன்பாடுகள் · தமிழ் வழி (சமச்சீர் கல்வி 2026–2027)`
-      : isEn
-        ? `${stdEn} · Computer Science · English Medium (Samacheer Kalvi 2026–2027)`
-        : `${stdTa} · கணினி அறிவியல் · தமிழ் வழி (சமச்சீர் கல்வி 2026–2027)`
-  }</div>
+  <div class="sub">${escapeHtml(
+    examMeta?.publicPaperSubtitle ||
+      (isCa
+        ? isEn
+          ? `${stdEn} · Computer Applications · English Medium (Samacheer Kalvi 2026–2027)`
+          : `${stdTa} · கணினி பயன்பாடுகள் · தமிழ் வழி (சமச்சீர் கல்வி 2026–2027)`
+        : isEn
+          ? `${stdEn} · Computer Science · English Medium (Samacheer Kalvi 2026–2027)`
+          : `${stdTa} · கணினி அறிவியல் · தமிழ் வழி (சமச்சீர் கல்வி 2026–2027)`)
+  )}</div>
   <h1>${escapeHtml(examMeta?.examTitle || title)}</h1>
   ${
     grouped
