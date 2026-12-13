@@ -992,7 +992,7 @@ export const DiagramRenderer: React.FC<DiagramRendererProps> = ({ diagramId, med
         </div>
       );
 
-    case 'cs12_l1_engine_flow':
+    case 'cs12_l1_pure_impure':
       return (
         <div className="my-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 p-4 overflow-x-auto">
           <div className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">
@@ -1049,6 +1049,85 @@ export const DiagramRenderer: React.FC<DiagramRendererProps> = ({ diagramId, med
               {isEn ? 'Output Varies' : 'மாறுபடும் வெளியீடு'}
             </text>
             <text x="460" y="150" textAnchor="middle" fontSize="10" fill="#9f1239">random() / inc()</text>
+          </svg>
+        </div>
+      );
+
+    case 'cs12_l1_engine_flow':
+      return (
+        <div className="my-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 p-4 overflow-x-auto">
+          <div className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">
+            {isEn
+              ? 'Interface & Implementation (Car Engine Speed Control)'
+              : 'இடைமுகம் மற்றும் செயல்படுத்துதல் (காரின் இயந்திர வேகக் கட்டுப்பாடு)'}
+          </div>
+          <svg viewBox="0 0 420 296" className="w-full max-w-md mx-auto h-auto text-slate-800 dark:text-slate-100">
+            <defs>
+              <marker id="cs12-eng-arr" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+                <path d="M0,0 L6,3 L0,6 z" fill="#0369a1" />
+              </marker>
+            </defs>
+
+            {/* Driver / Caller Figure */}
+            <circle cx="102" cy="21" r="9.5" fill="#fde68a" stroke="#1e293b" strokeWidth="1.6" />
+            <path d="M87,44 C87,34 117,34 117,44 Z" fill="#60a5fa" stroke="#1e293b" strokeWidth="1.6" />
+            <line x1="121" y1="30" x2="168" y2="30" stroke="currentColor" strokeWidth="1.8" />
+
+            {/* ENGINE Interface Box */}
+            <rect x="168" y="12" width="112" height="36" rx="8" fill="#0284c7" stroke="#0369a1" strokeWidth="1.8" />
+            <text x="224" y="35" textAnchor="middle" fontSize="13" fontWeight="800" fill="#ffffff">
+              ENGINE
+            </text>
+
+            {/* Dotted Lines to Implementation Box */}
+            <line x1="224" y1="48" x2="92" y2="76" stroke="#0284c7" strokeWidth="1.8" strokeDasharray="4,4" />
+            <line x1="224" y1="48" x2="356" y2="76" stroke="#0284c7" strokeWidth="1.8" strokeDasharray="4,4" />
+
+            {/* Outer Implementation Box */}
+            <rect x="92" y="76" width="264" height="206" rx="8" fill="#ffffff" stroke="#0284c7" strokeWidth="2.2" />
+
+            {/* getSpeed */}
+            <rect x="128" y="92" width="96" height="34" rx="7" fill="#0284c7" stroke="#0369a1" strokeWidth="1.5" />
+            <text x="176" y="113" textAnchor="middle" fontSize="12.5" fontWeight="700" fill="#ffffff">
+              getSpeed
+            </text>
+
+            {/* Arrow down to required speed */}
+            <line x1="176" y1="126" x2="176" y2="146" stroke="#0369a1" strokeWidth="1.8" markerEnd="url(#cs12-eng-arr)" />
+
+            {/* required speed diamond */}
+            <polygon
+              points="176,148 234,184 176,220 118,184"
+              fill="#0369a1"
+              stroke="#0c4a6e"
+              strokeWidth="1.6"
+            />
+            <text x="176" y="180" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#ffffff">
+              required
+            </text>
+            <text x="176" y="194" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#ffffff">
+              speed
+            </text>
+
+            {/* No branch -> Pull Fuel */}
+            <line x1="234" y1="184" x2="266" y2="184" stroke="#0369a1" strokeWidth="1.8" markerEnd="url(#cs12-eng-arr)" />
+            <text x="249" y="177" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#0f172a">
+              No
+            </text>
+            <rect x="268" y="167" width="76" height="34" rx="7" fill="#0284c7" stroke="#0369a1" strokeWidth="1.5" />
+            <text x="306" y="188" textAnchor="middle" fontSize="12" fontWeight="700" fill="#ffffff">
+              Pull Fuel
+            </text>
+
+            {/* Yes branch -> Return */}
+            <line x1="176" y1="220" x2="176" y2="238" stroke="#0369a1" strokeWidth="1.8" markerEnd="url(#cs12-eng-arr)" />
+            <text x="193" y="233" fontSize="11.5" fontWeight="700" fill="#0f172a">
+              Yes
+            </text>
+            <rect x="136" y="240" width="80" height="30" rx="7" fill="#0284c7" stroke="#0369a1" strokeWidth="1.5" />
+            <text x="176" y="259" textAnchor="middle" fontSize="12" fontWeight="700" fill="#ffffff">
+              Return
+            </text>
           </svg>
         </div>
       );

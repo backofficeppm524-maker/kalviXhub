@@ -438,6 +438,7 @@ if b <> 0 then gcd b (a mod b) else return a`,
         return: a
     else
         return: 10`,
+        diagram: 'cs12_l1_pure_impure',
       },
     ],
   },

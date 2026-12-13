@@ -72,6 +72,7 @@ export type DiagramId =
   | 'ca_calc_sales'
   | 'ca_table_ch11_3m'
   | 'ca_table_ch11_5m'
+  | 'cs12_l1_pure_impure'
   | 'cs12_l1_engine_flow'
   | 'cs12_l3_legb_rule'
   | 'cs12_l4_binary_search'
