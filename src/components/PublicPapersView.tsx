@@ -215,22 +215,30 @@ export const PublicPapersView: React.FC<PublicPapersViewProps> = ({
     <div className="space-y-6">
       {/* Header Banner */}
       <section className="rounded-3xl bg-gradient-to-r from-[#0f172a] via-[#1e1b4b] to-[#4c1d95] text-white px-5 py-6 sm:px-7 sm:py-7 shadow-md">
-        <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-5">
-          <div className="min-w-0 flex-1">
-            <div className="text-xs font-bold text-amber-300 mb-1.5 leading-relaxed">
+        <div className="flex flex-col gap-4">
+          <div className="min-w-0 space-y-2">
+            <div className="text-xs font-bold text-amber-300 leading-relaxed">
               {isEn
                 ? `12th Standard · ${subjectLabel} · English Medium · TN Govt. Board`
                 : `12ஆம் வகுப்பு · ${subjectLabel} · தமிழ் வழி · தமிழ்நாடு அரசுப் பொதுத்தேர்வு`}
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight leading-snug flex items-start gap-2.5">
-              <ScrollText className="w-6 h-6 sm:w-7 sm:h-7 text-cyan-300 shrink-0 mt-0.5 sm:mt-1" />
+            <h1 className="text-xl sm:text-2xl xl:text-[26px] font-extrabold tracking-tight leading-snug flex items-start sm:items-center gap-2.5">
+              <ScrollText className="w-6 h-6 sm:w-7 sm:h-7 text-cyan-300 shrink-0 mt-0.5 sm:mt-0" />
               <span className="min-w-0">
-                {isEn
-                  ? 'Government Public Exam Question Papers (2020–2026)'
-                  : 'அரசு பொதுத்தேர்வு வினாத்தாள்கள் (மார்ச் 2020 – ஜூன் 2026)'}
+                {isEn ? (
+                  <>
+                    Government Public Exam Question Papers{' '}
+                    <span className="sm:whitespace-nowrap">(2020–2026)</span>
+                  </>
+                ) : (
+                  <>
+                    அரசு பொதுத்தேர்வு வினாத்தாள்கள்{' '}
+                    <span className="sm:whitespace-nowrap">(மார்ச் 2020 – ஜூன் 2026)</span>
+                  </>
+                )}
               </span>
             </h1>
-            <p className="text-sm text-indigo-100 mt-2 leading-relaxed">
+            <p className="text-xs sm:text-sm text-indigo-100 leading-relaxed">
               {isEn
                 ? '13 Official Exam Sessions · Complete 1, 2, 3 & 5 Mark Questions with Answers · Download with or without Answer Key'
                 : '13 அரசு பொதுத்தேர்வு வினாத்தாள்கள் · 1, 2, 3 & 5 மதிப்பெண் வினா விடைகள் · விடையுடன் அல்லது விடையின்றி பதிவிறக்கம் செய்யலாம்'}
@@ -238,7 +246,7 @@ export const PublicPapersView: React.FC<PublicPapersViewProps> = ({
           </div>
 
           {/* Quick Subject & Medium Switcher */}
-          <div className="flex flex-wrap xl:flex-col items-start xl:items-end gap-2.5 max-w-full">
+          <div className="flex flex-wrap items-center gap-2.5 pt-1 max-w-full">
             <div
               className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-white/15 border border-white/20 max-w-full"
               role="group"
